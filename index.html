@@ -7641,14 +7641,13 @@ showOverlayModal('redirect-modal-overlay', `
 function enterBlackout(bg, cls) {
   const b = document.body.style;
   if (cls) document.body.classList.add(cls); else { b.background = bg; document.documentElement.style.background = bg; }
-  b.position = 'fixed'; b.width = '100%'; b.top = '-' + window.scrollY + 'px';
+  b.overflow = 'hidden';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
 }
 function exitBlackout(cls) {
   const b = document.body.style, y = b.top;
   if (cls) document.body.classList.remove(cls); else { b.background = ''; document.documentElement.style.background = ''; }
-  b.position = b.width = b.top = '';
-  window.scrollTo(0, parseInt(y || '0') * -1);
+  b.overflow = '';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0c0c0f');
 }
 const enterTikHopeBlackout = () => enterBlackout('#000');
