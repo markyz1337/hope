@@ -1536,6 +1536,48 @@ pointer-events: none;
 .ac-close svg{width:13px;height:13px;opacity:.7}
 
 
+/* ===== hub blocare ===== */
+#lockHub{position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;
+  background:radial-gradient(90% 50% at 50% 110%,rgba(200,169,126,.2),transparent 70%),radial-gradient(70% 40% at 50% 0,rgba(110,90,200,.16),transparent 70%),#0c0c0f;
+  animation:hubIn .5s ease both}
+@keyframes hubIn{from{opacity:0}to{opacity:1}}
+#hubThread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hubThread path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#hubThread .sway{animation:hubSway 9s ease-in-out infinite;transform-origin:50% 50%}
+#hubThread .t-glow{stroke:rgba(242,196,109,.14);stroke-width:18;stroke-dasharray:1000;stroke-dashoffset:1000;animation:hubDraw 3.4s ease-out forwards}
+#hubThread .t-mid{stroke:rgba(242,196,109,.3);stroke-width:8;stroke-dasharray:1000;stroke-dashoffset:1000;animation:hubDraw 3.2s ease-out forwards}
+#hubThread .t-core{stroke-width:3.6;stroke-dasharray:1000;stroke-dashoffset:1000;animation:hubDraw 3s ease-out forwards}
+#hubThread .t-fiber{stroke:rgba(255,246,220,.75);stroke-width:1.4;stroke-dasharray:3 7;opacity:0;animation:hubFade 1s 2.4s forwards}
+#hubThread .t-shine{stroke:#fff;stroke-width:2.2;stroke-dasharray:40 960;opacity:.9;animation:hubTravel 7s linear infinite}
+@keyframes hubDraw{to{stroke-dashoffset:0}}
+@keyframes hubFade{to{opacity:1}}
+@keyframes hubTravel{from{stroke-dashoffset:0}to{stroke-dashoffset:-1000}}
+@keyframes hubSway{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(8px,-12px) rotate(.7deg)}}
+
+.hub-card{position:relative;z-index:1;width:100%;max-width:320px;padding:34px 24px 24px;border-radius:30px;text-align:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.05)}
+.hub-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:46px;color:var(--accent2);line-height:1;margin-bottom:8px}
+.hub-sub{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:26px}
+.hub-btn{display:block;width:100%;padding:15px;border-radius:16px;font-family:var(--serif);font-size:17px;font-style:italic;cursor:pointer;margin-bottom:10px;touch-action:manipulation}
+.hub-auth{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:var(--text);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.hub-open{margin-bottom:0;border:0;color:#2a1d05;font-style:normal;font-weight:600;
+  background:linear-gradient(135deg,#e2c99a,#c8a97e 60%,#b98a55);animation:hubPulse 1.8s ease-in-out infinite}
+@keyframes hubPulse{
+  0%,100%{transform:scale(1);box-shadow:0 10px 30px rgba(200,169,126,.28),0 0 0 0 rgba(200,169,126,.6)}
+  50%{transform:scale(1.04);box-shadow:0 12px 36px rgba(200,169,126,.45),0 0 0 16px rgba(200,169,126,0)}}
+
+/* cât iframe-ul e deschis: tot ce e în spate stă pe loc */
+body.frozen *,body.frozen *::before,body.frozen *::after{animation-play-state:paused!important}
+body.frozen .app,body.frozen .bottom-bar,body.frozen .pin-overlay,body.frozen #lockHub{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  #hubThread .sway,#hubThread .t-shine,.hub-open{animation:none}
+  #hubThread .t-glow,#hubThread .t-mid,#hubThread .t-core{animation:none;stroke-dashoffset:0}
+  #hubThread .t-fiber{animation:none;opacity:1}}
+</style>
 
 </style>
 </head>
@@ -2715,6 +2757,10 @@ id="debug-modified"
 step="1"
 />
 </div>
+<div class="form-group" style="margin-top:6px;">
+<label class="form-label">atașamente · apasă pentru a copia linkul direct</label>
+<div id="debug-links" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
+</div>
 <button class="btn-primary" onclick="saveDebug()">
 aplică
 </button>
@@ -2834,7 +2880,25 @@ placeholder="textul titlului..."
 style="flex:2;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;"
 />
 </div>
-<button class="settings-pin-btn" style="width:100%" onclick="addTitleRule()">adaugă regulă</button>
+<button class="settings-pin-btn" style="width:100%" onclick="saveRedirectSettings()">salvează</button>
+</div>
+
+<div class="settings-section">
+<div class="settings-section-title">buton ecran blocare</div>
+<p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
+Pe ecranul de blocare de la intrare (parola vizitatori sau „prea devreme") apare un buton care deschide acest cod într-un ecran plin. Fără cod salvat, butonul nu apare.
+</p>
+<div class="form-group" style="margin-bottom:10px;">
+<label class="form-label">cod html</label>
+<div id="settings-lockscreen-html-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.04em;margin-bottom:8px;">niciun cod salvat</div>
+<div style="display:flex;gap:8px;margin-bottom:10px;">
+<button onclick="copyLockscreenHtml()" style="flex:1;padding:9px;background:rgba(122,162,200,0.1);border:1px solid rgba(122,162,200,0.3);border-radius:10px;color:var(--blue);font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">📋 copiază codul salvat</button>
+<button onclick="clearLockscreenHtmlOnly()" style="flex:1;padding:9px;background:rgba(200,80,80,0.08);border:1px solid rgba(200,80,80,0.25);border-radius:10px;color:#e07070;font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">🗑️ șterge codul salvat</button>
+</div>
+<textarea class="form-textarea" id="settings-lockscreen-html" style="min-height:100px;font-family:var(--mono);font-size:11px;line-height:1.5;" placeholder="lipește aici codul HTML NOU (înlocuiește complet codul salvat la apăsarea butonului salvează)"></textarea>
+</div>
+<button class="settings-pin-btn" style="width:100%;margin-bottom:8px;" onclick="saveLockscreenSettings()">salvează</button>
+<button class="settings-pin-btn" style="width:100%;" onclick="openBackupList('lockscreen')">backup-uri ecran blocare</button>
 </div>
 
 </div>
@@ -3240,13 +3304,14 @@ overlay.classList.add('open');
 }
 
 function closePinOverlay() {
-if (pinMode === 'visitor') return;
-
-
-document.getElementById('pinOverlay').classList.remove('open');
-document.getElementById('pinOverlay').classList.remove('mode-private');
-pinBuffer = '';
-updatePinDots();
+  if (pinMode !== 'visitor') {   // PIN-ul de vizitator rămâne mereu dedesubt, doar îl acoperim cu hub-ul
+    document.getElementById('pinOverlay').classList.remove('open');
+    document.getElementById('pinOverlay').classList.remove('mode-private');
+  }
+  pinBuffer = '';
+  updatePinDots();
+  hubDismissed = false;      // arată din nou ecranul de start
+  updateLockSiteBtn();
 }
 
 function get2FAStorageKey() { return 'hope_2fa_verified_date'; }
@@ -3949,6 +4014,8 @@ document.getElementById('settings-redirect-from').value = SETTING_REDIRECT_FROM;
 document.getElementById('settings-tikhope-html').value = '';
 updateTikHopeHtmlStatus();
 document.getElementById('settings-tikhope-from').value = SETTING_TIKHOPE_FROM;
+document.getElementById('settings-lockscreen-html').value = '';
+updateLockHtmlStatus();
 
 
 const ret = document.getElementById('settings-redirect-enabled-toggle');
@@ -4195,6 +4262,7 @@ SETTING_REDIRECT_HTML = _settings.redirectHtml || '';
 
 SETTING_REDIRECT_FROM = _settings.redirectFrom || '';
 SETTING_REDIRECT_ENABLED = _settings.redirectEnabled || false;
+SETTING_LOCKSCREEN_HTML = _settings.lockscreenHtml || '';
 SETTING_TIKHOPE_FROM = _settings.tikhopeFrom || '';
 
 
@@ -6278,7 +6346,67 @@ const e = entries.find(x => x.id === id); if (!e) return;
 document.getElementById('debug-id').value = id;
 document.getElementById('debug-posted').value = toLocal(e.posted_at);
 document.getElementById('debug-modified').value = toLocal(e.modified_at || e.posted_at);
+renderDebugLinks(e);
 openModal('debug');
+}
+
+function collectEntryLinks(e) {
+const seen = new Set();
+const out = [];
+const add = (raw, label) => {
+if (!raw) return;
+const url = resolveUrl(String(raw).trim());
+if (!url || seen.has(url)) return;
+seen.add(url);
+out.push({ url, label });
+};
+(e.media_urls || []).forEach(u => add(u, 'fișier'));
+add(e.cover_url, 'copertă');
+const c = e.content || '';
+(c.match(/r2:[A-Za-z0-9_\-\/\.]+/g) || []).forEach(u => add(u, 'din text'));
+const pubRe = new RegExp(R2_PUBLIC_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/[A-Za-z0-9_\\-\\/\\.]+', 'g');
+(c.match(pubRe) || []).forEach(u => add(u, 'din text'));
+return out;
+}
+
+function renderDebugLinks(e) {
+const box = document.getElementById('debug-links');
+if (!box) return;
+box.innerHTML = '';
+const links = collectEntryLinks(e);
+if (!links.length) {
+box.innerHTML = '<div style="font-family:var(--mono);font-size:10px;color:var(--text4);letter-spacing:0.06em;padding:6px 2px;">niciun atașament</div>';
+return;
+}
+links.forEach((l, i) => {
+let name = l.url.split('/').pop().split('?')[0];
+try { name = decodeURIComponent(name); } catch (err) {}
+const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(l.url);
+const isAudio = /\.(mp3|ogg|wav|flac|aac|m4a)$/i.test(l.url);
+const isVideo = /\.(mp4|webm|mov)$/i.test(l.url);
+const isPdf = /\.pdf$/i.test(l.url);
+const ico = isAudio ? '🎵' : isVideo ? '🎬' : isPdf ? '📄' : '🔗';
+const thumb = isImg
+? `<img src="${escHtml(l.url)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`
+: `<span style="font-size:20px;">${ico}</span>`;
+const row = document.createElement('div');
+row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.15s;';
+row.innerHTML = `<div style="width:44px;height:44px;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.25);border:1px solid var(--border2);">${thumb}</div>
+<div style="flex:1;min-width:0;">
+<div style="font-family:var(--mono);font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(name)}</div>
+<div style="font-family:var(--mono);font-size:9px;color:var(--text4);margin-top:2px;letter-spacing:0.05em;">${i + 1}/${links.length} · ${l.label} · apasă = copiază link</div>
+</div>`;
+row.onclick = () => copyText(l.url, 'link direct copiat');
+box.appendChild(row);
+});
+if (links.length > 1) {
+const all = document.createElement('button');
+all.className = 'btn-secondary';
+all.style.marginTop = '2px';
+all.textContent = `copiază toate (${links.length})`;
+all.onclick = () => copyText(links.map(l => l.url).join('\n'), `${links.length} linkuri copiate`);
+box.appendChild(all);
+}
 }
 async function saveDebug() {
 if (isLocked) { showToast('deblochează mai întâi'); return; }
@@ -7471,6 +7599,20 @@ showRedirectModal();
 
 
 
+const HEART_PIN = '2701';
+const HEART_PIN_KEY = 'hope_heart_pin_unlocked';
+
+function isHeartPinUnlocked() {
+try { return localStorage.getItem(HEART_PIN_KEY) === '1'; } catch(e) { return false; }
+}
+
+window.addEventListener('message', function(e) {
+if (!e.data || e.data.type !== 'hope-cipher-solved') return;
+try { localStorage.setItem(HEART_PIN_KEY, '1'); } catch(err) {}
+const el = document.getElementById('heart-pin-value');
+if (el) el.textContent = HEART_PIN;
+});
+
 function showRedirectModal() {
 showOverlayModal('redirect-modal-overlay', `
 <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,rgba(200,80,120,0.25),rgba(230,100,140,0.12));border:1px solid rgba(220,80,120,0.35);display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
@@ -7482,7 +7624,7 @@ showOverlayModal('redirect-modal-overlay', `
 <div style="font-family:var(--serif);font-size:15px;font-style:italic;color:var(--text2);letter-spacing:0.02em;text-align:center;line-height:1.6;margin-bottom:24px;">ceva special<br>doar pentru tine</div>
 <div style="width:100%;background:rgba(200,169,126,0.06);border:1px solid rgba(200,169,126,0.2);border-radius:12px;padding:12px 16px;margin-bottom:24px;text-align:center;">
 <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">parola de acces</div>
-<div style="font-family:var(--serif);font-size:28px;color:var(--accent2);letter-spacing:0.18em;font-weight:500;">0000</div>
+<div id="heart-pin-value" style="font-family:var(--serif);font-size:28px;color:var(--accent2);letter-spacing:0.18em;font-weight:500;">${isHeartPinUnlocked() ? HEART_PIN : '? ? ? ?'}</div>
 </div>
 <button onclick="document.getElementById('redirect-modal-overlay').remove();openRedirectSite();" style="width:100%;padding:13px;background:linear-gradient(135deg,rgba(200,80,120,0.55),rgba(230,100,140,0.28));border:1px solid rgba(220,80,120,0.45);border-radius:12px;color:#f0a0b8;font-family:var(--serif);font-size:16px;font-style:italic;font-weight:400;cursor:pointer;margin-bottom:8px;">deschide ♥</button>`);
 }
@@ -7552,7 +7694,7 @@ syncDateMusicWaves();
 
 
 /* ═══════════ BACKUP / EXPORT / IMPORT ═══════════ */
-const BACKUP_KEYS = { tikhope: 'backup_tikhope_html', redirect: 'backup_redirect_html' };
+const BACKUP_KEYS = { tikhope: 'backup_tikhope_html', redirect: 'backup_redirect_html', lockscreen: 'backup_lockscreen_html' };
 const MAX_BACKUPS = 10;
 const CSV_TABLES = [
   { name: 'hope_entries',    pk: 'id'   },
@@ -7602,7 +7744,9 @@ async function restoreBackup(kind, idx) {
   const item = arr[idx];
   if (!item) return false;
   if (!confirm('Restaurezi această versiune? Versiunea curentă va fi salvată în backup.')) return false;
-  const current = kind === 'tikhope' ? await loadTikHopeHtml(true) : SETTING_REDIRECT_HTML;
+  const current = kind === 'tikhope' ? await loadTikHopeHtml(true)
+                : kind === 'lockscreen' ? SETTING_LOCKSCREEN_HTML
+                : SETTING_REDIRECT_HTML;
   if (current && current !== item.code) {
     const ok = await pushBackup(kind, current, 'înainte de restaurare');
     if (!ok) { showToast('backup eșuat, am anulat'); return false; }
@@ -7612,6 +7756,10 @@ async function restoreBackup(kind, idx) {
     if (error) { showToast('eroare: ' + error.message); return false; }
     SETTING_TIKHOPE_HTML = item.code;
     updateTikHopeHtmlStatus();
+  } else if (kind === 'lockscreen') {
+    SETTING_LOCKSCREEN_HTML = item.code;
+    await saveSettings({ lockscreenHtml: item.code });
+    updateLockHtmlStatus();
   } else {
     SETTING_REDIRECT_HTML = item.code;
     await saveSettings({ redirectHtml: item.code });
@@ -7636,7 +7784,7 @@ async function openBackupList(kind) {
 
   async function render() {
     const arr = await loadBackups(kind);
-    const title = kind === 'tikhope' ? 'backup-uri TikHope' : 'backup-uri redirecționare';
+    const title = { tikhope: 'backup-uri TikHope', redirect: 'backup-uri redirecționare', lockscreen: 'backup-uri ecran blocare' }[kind];
     modal.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
       <div style="font-family:var(--serif);font-size:19px;font-style:italic;color:var(--accent2);">${title}</div>
       <button id="bk-close" style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,0.04);color:var(--text3);cursor:pointer;">✕</button></div>
@@ -8099,8 +8247,136 @@ document.getElementById('fabMenu').innerHTML = FAB.map(([l,fn,svg]) =>
 ).join('');
 
 
+/* ═══════════ BUTON ECRAN BLOCARE ═══════════ */
+let SETTING_LOCKSCREEN_HTML = '';
+
+function updateLockHtmlStatus() {
+  const el = document.getElementById('settings-lockscreen-html-status');
+  if (!el) return;
+  el.textContent = SETTING_LOCKSCREEN_HTML
+    ? `cod salvat: ${SETTING_LOCKSCREEN_HTML.length.toLocaleString('ro-RO')} caractere`
+    : 'niciun cod salvat';
+}
+
+function copyLockscreenHtml() {
+  if (!SETTING_LOCKSCREEN_HTML) { showToast('niciun cod salvat'); return; }
+  copyText(SETTING_LOCKSCREEN_HTML, 'cod copiat');
+}
+
+async function saveLockscreenSettings() {
+  const newHtml = document.getElementById('settings-lockscreen-html').value;
+  if (!newHtml.trim()) { showToast('lipește mai întâi codul'); return; }
+  if (SETTING_LOCKSCREEN_HTML && newHtml !== SETTING_LOCKSCREEN_HTML) {
+    const ok = await pushBackup('lockscreen', SETTING_LOCKSCREEN_HTML, 'înainte de înlocuire');
+    if (!ok) { showToast('backup eșuat, nu am salvat'); return; }
+  }
+  SETTING_LOCKSCREEN_HTML = newHtml;
+  await saveSettings({ lockscreenHtml: SETTING_LOCKSCREEN_HTML });
+  document.getElementById('settings-lockscreen-html').value = '';
+  updateLockHtmlStatus();
+  showToast('cod ecran blocare salvat');
+}
+
+async function clearLockscreenHtmlOnly() {
+  if (!SETTING_LOCKSCREEN_HTML) { showToast('niciun cod de șters'); return; }
+  if (!confirm('Ștergi codul salvat? Se face backup automat.')) return;
+  const ok = await pushBackup('lockscreen', SETTING_LOCKSCREEN_HTML, 'înainte de ștergere');
+  if (!ok) { showToast('backup eșuat, nu am șters'); return; }
+  SETTING_LOCKSCREEN_HTML = '';
+  await saveSettings({ lockscreenHtml: '' });
+  document.getElementById('settings-lockscreen-html').value = '';
+  updateLockHtmlStatus();
+  showToast('cod șters (backup salvat)');
+}
+
+/* hub ecran blocare: apare pe PIN vizitatori sau pe „prea devreme” */
+let hubDismissed = false, lockFrozen = false;
+
+const HUB_PATH = 'M-60 150 C 60 60 200 90 210 200 C 220 320 60 300 70 400 C 80 500 300 440 330 540 C 360 640 180 640 140 720 C 110 780 300 800 470 690';
+const THREAD_SVG = `<svg id="hubThread" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hubTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6ac"/><stop offset=".5" stop-color="#f2c46d"/><stop offset="1" stop-color="#e9a85a"/></linearGradient></defs><g class="sway">${['t-glow','t-mid','t-core','t-fiber','t-shine'].map(c => `<path class="${c}" pathLength="1000" d="${HUB_PATH}"${c === 't-core' ? ' stroke="url(#hubTg)"' : ''}/>`).join('')}</g></svg>`;
+
+function onLockScreen() {
+  const tl = document.getElementById('timeLockOverlay'), pin = document.getElementById('pinOverlay');
+  const tlOpen = !!tl && tl.classList.contains('open'), pinOpen = !!pin && pin.classList.contains('open');
+  return isLocked && ((pinOpen && pinMode === 'visitor') || (tlOpen && !pinOpen));
+}
+
+function buildHub() {
+  const h = document.createElement('div');
+  h.id = 'lockHub';
+  h.innerHTML = THREAD_SVG +
+    `<div class="hub-card"><div class="hub-title">hope</div><div class="hub-sub">alege cum intri</div>
+     <button class="hub-btn hub-auth" id="hubAuth" type="button">Autentificare</button>
+     ${SETTING_LOCKSCREEN_HTML ? '<button class="hub-btn hub-open" id="hubOpen" type="button">Deschide-mă</button>' : ''}</div>`;
+  document.body.appendChild(h);
+  h.querySelector('#hubAuth').onclick = () => {
+    hubDismissed = true; h.remove();
+    if (!document.getElementById('pinOverlay').classList.contains('open')) openCreatorPin();   // pe „prea devreme” deschide PIN-ul de creator
+  };
+  const o = h.querySelector('#hubOpen'); if (o) o.onclick = () => openLockSite();
+}
+
+function updateLockSiteBtn() {
+  const anyOpen = ['timeLockOverlay', 'pinOverlay'].some(id => document.getElementById(id)?.classList.contains('open'));
+  if (!anyOpen) hubDismissed = false;
+  const hub = document.getElementById('lockHub'), active = onLockScreen();
+  if (!active) { if (hub) hub.remove(); closeLockSite(false); return; }
+  if (hubDismissed) { if (hub) hub.remove(); return; }
+  if (!hub) buildHub();
+}
+
+/* îngheață tot ce rulează în fundal cât iframe-ul e deschis */
+function setLockFrozen(on) {
+  if (on === lockFrozen) return; lockFrozen = on;
+  document.body.classList.toggle('frozen', on);
+  const c = document.getElementById('timeLockStarsCanvas');
+  if (on) {
+    if (c) { cancelAnimationFrame(c._raf); c._raf = 0; }                       // stelele
+    clearInterval(supabaseKeepAliveInterval); supabaseKeepAliveInterval = null; // heartbeat Supabase
+  } else {
+    const tl = document.getElementById('timeLockOverlay');
+    if (c && tl && tl.classList.contains('open')) startStars(c);
+    if (!supabaseKeepAliveInterval) supabaseKeepAliveInterval = setInterval(supabaseHeartbeat, 8000);
+  }
+}
+
+function openLockSite() {
+  if (!SETTING_LOCKSCREEN_HTML || document.getElementById('lockscreen-site-overlay')) return;
+  if (timeLockAudio) timeLockAudio.pause();
+  const o = document.createElement('div');
+  o.id = 'lockscreen-site-overlay';
+  o.style.cssText = 'position:fixed;inset:0;z-index:1200;background:#000;';
+  o.innerHTML = `<iframe id="lockscreen-site-iframe" allow="autoplay; fullscreen; clipboard-write" style="width:100%;height:100%;border:none;display:block;background:#000;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals"></iframe>`;
+  document.body.appendChild(o);
+  document.getElementById('lockscreen-site-iframe').srcdoc = SETTING_LOCKSCREEN_HTML;
+  setLockFrozen(true);
+}
+
+function closeLockSite(resume) {
+  const o = document.getElementById('lockscreen-site-overlay');
+  if (!o) return;
+  o.remove();
+  setLockFrozen(false);
+  if (resume && timeLockAudio) timeLockAudio.play().catch(() => {});
+}
+
+/* codul din iframe poate cere singur închiderea: parent.postMessage({type:'hope-close-lockscreen'},'*') */
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'hope-close-lockscreen') closeLockSite(true);
+});
+
+function setupLockSiteButton() {
+  ['timeLockOverlay', 'pinOverlay'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) new MutationObserver(updateLockSiteBtn).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  updateLockSiteBtn();
+}
+/* ═══════════ SFÂRȘIT BUTON ECRAN BLOCARE ═══════════ */
+
 init();
 startSupabaseKeepAlive();
+setupLockSiteButton();
 
 
 
