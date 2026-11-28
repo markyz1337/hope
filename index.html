@@ -22,6 +22,9 @@ rel="manifest"
 href="data:application/manifest+json,%7B%22name%22%3A%22Hope%22%2C%22short_name%22%3A%22Hope%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230c0c0f%22%2C%22theme_color%22%3A%22%230c0c0f%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fgithub.com%2Fmarkyz1337%2Fhope%2Fraw%2Frefs%2Fheads%2Fmain%2Ficon.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D"
 />
 <meta name="apple-mobile-web-app-title" content="hope" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#0c0c0f" />
 
 <link
@@ -87,7 +90,12 @@ z-index: 9999;
 opacity: 0.6;
 }
 
-.app { max-width: 440px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; }
+.app { max-width: 440px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; padding-top: env(safe-area-inset-top); }
+body .toast { top: calc(env(safe-area-inset-top) + 16px); transform: translateX(-50%) translateY(-160px); }
+body .toast.show { transform: translateX(-50%) translateY(0); }
+body .settings-overlay { padding-top: calc(env(safe-area-inset-top) + 20px); }
+body .lb-close { top: calc(env(safe-area-inset-top) + 16px); }
+body .lb-zoom-reset { top: calc(env(safe-area-inset-top) + 16px); }
 .header {
 display: flex; align-items: center; justify-content: space-between;
 padding: 16px 16px 0; gap: 12px;
