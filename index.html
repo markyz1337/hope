@@ -1563,26 +1563,35 @@ pointer-events: none;
 @keyframes hubSway{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(8px,-12px) rotate(.7deg)}}
 
 .hub-card{position:relative;z-index:1;width:100%;max-width:320px;padding:34px 24px 24px;border-radius:30px;text-align:center;
-  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
-  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  background:linear-gradient(145deg,rgba(44,40,54,.94),rgba(20,18,28,.97));
   border:1px solid rgba(255,255,255,.2);
   box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.05)}
 .hub-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:46px;color:var(--accent2);line-height:1;margin-bottom:8px}
 .hub-sub{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:26px}
 .hub-btn{display:block;width:100%;padding:15px;border-radius:16px;font-family:var(--serif);font-size:17px;font-style:italic;cursor:pointer;margin-bottom:10px;touch-action:manipulation}
 .hub-auth{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:var(--text);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-.hub-open{margin-bottom:0;border:0;color:#2a1d05;font-style:normal;font-weight:600;
-  background:linear-gradient(135deg,#e2c99a,#c8a97e 60%,#b98a55);animation:hubPulse 1.8s ease-in-out infinite}
-@keyframes hubPulse{
-  0%,100%{transform:scale(1);box-shadow:0 10px 30px rgba(200,169,126,.28),0 0 0 0 rgba(200,169,126,.6)}
-  50%{transform:scale(1.04);box-shadow:0 12px 36px rgba(200,169,126,.45),0 0 0 16px rgba(200,169,126,0)}}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.hub-open{position:relative;overflow:hidden;margin-bottom:0;padding:16px;border-radius:18px;
+  font-family:var(--serif);font-size:18px;font-style:italic;font-weight:500;letter-spacing:.02em;
+  color:#f3dfb4;text-shadow:0 0 14px rgba(226,201,154,.45);
+  background:linear-gradient(145deg,rgba(226,201,154,.24),rgba(200,169,126,.07));
+  border:1px solid rgba(226,201,154,.5);
+  box-shadow:0 8px 26px rgba(200,169,126,.16),inset 0 1px 0 rgba(255,255,255,.28);
+  animation:hubGlow 3.2s ease-in-out infinite;transition:transform .15s}
+.hub-open:active{transform:scale(.97)}
+.hub-open::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);
+  transform:skewX(-20deg);animation:hubSheen 3.8s ease-in-out infinite}
+@keyframes hubGlow{
+  0%,100%{box-shadow:0 8px 26px rgba(200,169,126,.14),inset 0 1px 0 rgba(255,255,255,.28);border-color:rgba(226,201,154,.4)}
+  50%{box-shadow:0 10px 38px rgba(200,169,126,.34),inset 0 1px 0 rgba(255,255,255,.34);border-color:rgba(226,201,154,.75)}}
+@keyframes hubSheen{0%,55%{left:-60%}100%{left:130%}}
 
 /* cât iframe-ul e deschis: tot ce e în spate stă pe loc */
 body.frozen *,body.frozen *::before,body.frozen *::after{animation-play-state:paused!important}
 body.frozen .app,body.frozen .bottom-bar,body.frozen .pin-overlay,body.frozen #lockHub{display:none!important}
 @media (prefers-reduced-motion:reduce){
-  #hubThread .sway,#hubThread .t-shine,.hub-open{animation:none}
+  #hubThread .sway,#hubThread .t-shine,.hub-open,.hub-open::after{animation:none}
   #hubThread .t-glow,#hubThread .t-mid,#hubThread .t-core{animation:none;stroke-dashoffset:0}
   #hubThread .t-fiber{animation:none;opacity:1}}
 </style>
