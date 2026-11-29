@@ -1590,6 +1590,13 @@ pointer-events: none;
 /* cât iframe-ul e deschis: tot ce e în spate stă pe loc */
 body.frozen *,body.frozen *::before,body.frozen *::after{animation-play-state:paused!important}
 body.frozen .app,body.frozen .bottom-bar,body.frozen .pin-overlay,body.frozen #lockHub{display:none!important}
+
+#lockHub{flex-direction:column;gap:22px}
+.hub-apps{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);gap:14px 10px;width:100%;max-width:320px;justify-items:center}
+.hub-app{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;cursor:pointer;touch-action:manipulation;width:100%;min-width:0;padding:0}
+.hub-app-c{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;font-style:italic;color:var(--accent2);background:linear-gradient(145deg,rgba(226,201,154,.18),rgba(200,169,126,.05));border:1px solid rgba(226,201,154,.4);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .15s}
+.hub-app:active .hub-app-c{transform:scale(.92)}
+.hub-app-n{font-family:var(--mono);font-size:8px;letter-spacing:.05em;color:var(--text3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
   #hubThread .sway,#hubThread .t-shine,.hub-open,.hub-open::after{animation:none}
   #hubThread .t-glow,#hubThread .t-mid,#hubThread .t-core{animation:none;stroke-dashoffset:0}
@@ -2868,7 +2875,38 @@ stroke-linecap="round"
 
 <details class="settings-group">
 <summary>
-<span class="sg-txt"><span class="sg-name">general</span><span class="sg-sub">pornire · titlu dinamic</span></span>
+<span class="sg-txt"><span class="sg-name">aplicații ecran blocare</span><span class="sg-sub">cercuri sub butoane · iframe plin ecran · backup-uri</span></span>
+<span class="sg-chev"></span>
+</summary>
+<div class="settings-group-body">
+
+<div class="settings-section">
+<div class="settings-section-title">aplicații adăugate</div>
+<div id="lock-apps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
+<div class="settings-section">
+<div class="settings-section-title" id="lockapp-form-title">adaugă aplicație</div>
+<div style="display:flex;gap:8px;margin-bottom:8px;">
+<input class="form-input" id="lockapp-name" type="text" placeholder="nume" style="flex:2;" />
+<input class="form-input" id="lockapp-icon" type="text" maxlength="2" placeholder="icon" style="flex:1;text-align:center;" />
+</div>
+<div class="settings-row-sub" style="margin-bottom:10px;">icon: un emoji sau o literă (gol = prima literă din nume)</div>
+<label class="form-label">apare începând cu data (opțional)</label>
+<input class="form-input" id="lockapp-from" type="date" style="margin-bottom:10px;" />
+<label class="form-label">cod html</label>
+<div id="lockapp-code-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.04em;margin-bottom:8px;">lipește codul aplicației</div>
+<textarea class="form-textarea" id="lockapp-code" style="min-height:100px;font-family:var(--mono);font-size:11px;line-height:1.5;" placeholder="lipește aici codul HTML"></textarea>
+<button class="settings-pin-btn" style="width:100%;margin-top:10px;" onclick="saveLockApp()">salvează aplicația</button>
+<button class="settings-pin-btn" id="lockapp-cancel-btn" style="width:100%;margin-top:8px;display:none;" onclick="cancelLockAppEdit()">anulează editarea</button>
+</div>
+
+</div>
+</details>
+
+<details class="settings-group">
+<summary>
+<span class="sg-txt"><span class="sg-name">date &amp; stocare</span><span class="sg-sub">backup CSV · backup-uri cod · fișiere R2</span></span>
 <span class="sg-chev"></span>
 </summary>
 <div class="settings-group-body">
@@ -3492,6 +3530,7 @@ async function bootApp() {
   const _s = await loadSettings();
   SETTING_NAV_MODE = _s.navMode || (SETTING_GOTO_TODAY ? 'today' : 'last');
   selectedDate = pickInitialDate(SETTING_NAV_MODE, await loadLastDate());
+  noteLockSeen(dateKey(selectedDate));
   buildCarousel();
   updateDynamicTitle();
   renderEntries();
@@ -3973,6 +4012,7 @@ txt.textContent = s.label;
 function openSettings() {
 if (isLocked) return;
 syncSettingsUI();
+renderLockAppsList();
 document.getElementById('settingsOverlay').classList.add('open');
 document.body.style.overflow = 'hidden';
 document.body.classList.add('hide-app-content'); // Ascunde continutul din spate
@@ -4281,6 +4321,8 @@ SETTING_REDIRECT_FROM = _settings.redirectFrom || '';
 SETTING_REDIRECT_ENABLED = _settings.redirectEnabled || false;
 SETTING_LOCKSCREEN_HTML = _settings.lockscreenHtml || '';
 SETTING_TIKHOPE_FROM = _settings.tikhopeFrom || '';
+SETTING_LOCK_APPS = _settings.lockApps || [];
+try { LOCK_MAX_SEEN = localStorage.getItem('hope_lock_max_seen') || ''; } catch(e) { LOCK_MAX_SEEN = ''; }
 
 
 
@@ -4991,6 +5033,7 @@ function selectDate(key) {
 const [y,m,d] = key.split('-').map(Number);
 selectedDate = new Date(y, m-1, d);
 saveLastDate(key);
+noteLockSeen(key);
 if (!document.querySelector(`.date-pill[data-key="${key}"]`)) buildCarousel();
 const prevActive = document.querySelector('.date-pill.active');
 
@@ -7710,7 +7753,10 @@ syncDateMusicWaves();
 
 
 /* ═══════════ BACKUP / EXPORT / IMPORT ═══════════ */
-const BACKUP_KEYS = { tikhope: 'backup_tikhope_html', redirect: 'backup_redirect_html', lockscreen: 'backup_lockscreen_html' };
+const BACKUP_KEYS = new Proxy(
+  { tikhope: 'backup_tikhope_html', redirect: 'backup_redirect_html', lockscreen: 'backup_lockscreen_html' },
+  { get: (t, k) => t[k] || ('backup_' + String(k)) }
+);
 const MAX_BACKUPS = 10;
 const CSV_TABLES = [
   { name: 'hope_entries',    pk: 'id'   },
@@ -7760,14 +7806,20 @@ async function restoreBackup(kind, idx) {
   const item = arr[idx];
   if (!item) return false;
   if (!confirm('Restaurezi această versiune? Versiunea curentă va fi salvată în backup.')) return false;
-  const current = kind === 'tikhope' ? await loadTikHopeHtml(true)
+  const isApp = kind.startsWith('app_');
+  const appId = isApp ? kind.slice(4) : '';
+  const current = isApp ? await loadLockAppCode(appId)
+                : kind === 'tikhope' ? await loadTikHopeHtml(true)
                 : kind === 'lockscreen' ? SETTING_LOCKSCREEN_HTML
                 : SETTING_REDIRECT_HTML;
   if (current && current !== item.code) {
     const ok = await pushBackup(kind, current, 'înainte de restaurare');
     if (!ok) { showToast('backup eșuat, am anulat'); return false; }
   }
-  if (kind === 'tikhope') {
+  if (isApp) {
+    const { error } = await sb.from('hope_app_state').upsert([{ key: 'lockapp_' + appId, value: item.code }], { onConflict: 'key' });
+    if (error) { showToast('eroare: ' + error.message); return false; }
+  } else if (kind === 'tikhope') {
     const { error } = await sb.from('hope_app_state').upsert([{ key: 'tikhope_html', value: item.code }], { onConflict: 'key' });
     if (error) { showToast('eroare: ' + error.message); return false; }
     SETTING_TIKHOPE_HTML = item.code;
@@ -7800,7 +7852,8 @@ async function openBackupList(kind) {
 
   async function render() {
     const arr = await loadBackups(kind);
-    const title = { tikhope: 'backup-uri TikHope', redirect: 'backup-uri redirecționare', lockscreen: 'backup-uri ecran blocare' }[kind];
+    const title = { tikhope: 'backup-uri TikHope', redirect: 'backup-uri redirecționare', lockscreen: 'backup-uri ecran blocare' }[kind]
+      || ('backup-uri · ' + ((SETTING_LOCK_APPS.find(a => 'app_' + a.id === kind) || {}).name || 'aplicație'));
     modal.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
       <div style="font-family:var(--serif);font-size:19px;font-style:italic;color:var(--accent2);">${title}</div>
       <button id="bk-close" style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,0.04);color:var(--text3);cursor:pointer;">✕</button></div>
@@ -8323,20 +8376,21 @@ function buildHub() {
   h.innerHTML = THREAD_SVG +
     `<div class="hub-card"><div class="hub-title">hope</div><div class="hub-sub">alege cum intri</div>
      <button class="hub-btn hub-auth" id="hubAuth" type="button">Autentificare</button>
-     ${SETTING_LOCKSCREEN_HTML ? '<button class="hub-btn hub-open" id="hubOpen" type="button">Deschide-mă</button>' : ''}</div>`;
+     ${SETTING_LOCKSCREEN_HTML ? '<button class="hub-btn hub-open" id="hubOpen" type="button">Deschide-mă</button>' : ''}</div>` + hubAppsHtml();
   document.body.appendChild(h);
   h.querySelector('#hubAuth').onclick = () => {
     hubDismissed = true; h.remove();
     if (!document.getElementById('pinOverlay').classList.contains('open')) openCreatorPin();   // pe „prea devreme” deschide PIN-ul de creator
   };
   const o = h.querySelector('#hubOpen'); if (o) o.onclick = () => openLockSite();
+  h.querySelectorAll('.hub-app').forEach(b => { b.onclick = () => openLockApp(b.dataset.app); });
 }
 
 function updateLockSiteBtn() {
   const anyOpen = ['timeLockOverlay', 'pinOverlay'].some(id => document.getElementById(id)?.classList.contains('open'));
   if (!anyOpen) hubDismissed = false;
   const hub = document.getElementById('lockHub'), active = onLockScreen();
-  if (!active) { if (hub) hub.remove(); closeLockSite(false); return; }
+  if (!active) { if (hub) hub.remove(); closeLockSite(false); closeLockApp(false); return; }
   if (hubDismissed) { if (hub) hub.remove(); return; }
   if (!hub) buildHub();
 }
@@ -8378,7 +8432,7 @@ function closeLockSite(resume) {
 
 /* codul din iframe poate cere singur închiderea: parent.postMessage({type:'hope-close-lockscreen'},'*') */
 window.addEventListener('message', e => {
-  if (e.data && e.data.type === 'hope-close-lockscreen') closeLockSite(true);
+  if (e.data && e.data.type === 'hope-close-lockscreen') { closeLockSite(true); closeLockApp(true); }
 });
 
 function setupLockSiteButton() {
@@ -8387,6 +8441,173 @@ function setupLockSiteButton() {
     if (el) new MutationObserver(updateLockSiteBtn).observe(el, { attributes: true, attributeFilter: ['class'] });
   });
   updateLockSiteBtn();
+}
+/* ═══════════ APLICAȚII ECRAN BLOCARE ═══════════ */
+let SETTING_LOCK_APPS = [];   // [{id, name, icon, from}] — codul stă separat în hope_app_state, cheia lockapp_<id>
+let LOCK_MAX_SEEN = '';       // cea mai îndepărtată zi la care ai ajuns vreodată în carnet
+let LOCK_APP_EDIT_ID = '';
+
+function noteLockSeen(key) {
+  if (!key || (LOCK_MAX_SEEN && key <= LOCK_MAX_SEEN)) return;
+  LOCK_MAX_SEEN = key;
+  try { localStorage.setItem('hope_lock_max_seen', key); } catch(e) {}
+}
+
+function visibleLockApps() {
+  return SETTING_LOCK_APPS.filter(a => !a.from || (LOCK_MAX_SEEN && LOCK_MAX_SEEN >= a.from));
+}
+
+function lockAppLabel(a) {
+  return escHtml(a.icon || (a.name || '?').charAt(0).toUpperCase());
+}
+
+function hubAppsHtml() {
+  const apps = visibleLockApps();
+  if (!apps.length) return '';
+  return '<div class="hub-apps">' + apps.map(a =>
+    `<button class="hub-app" type="button" data-app="${escHtml(a.id)}"><span class="hub-app-c">${lockAppLabel(a)}</span><span class="hub-app-n">${escHtml(a.name)}</span></button>`
+  ).join('') + '</div>';
+}
+
+async function loadLockAppCode(id) {
+  try {
+    const { data, error } = await sb.from('hope_app_state').select('value').eq('key', 'lockapp_' + id).maybeSingle();
+    if (!error && data) return data.value || '';
+  } catch (e) {}
+  return '';
+}
+
+async function openLockApp(id) {
+  if (document.getElementById('lockapp-overlay')) return;
+  const code = await loadLockAppCode(id);
+  if (!code) { showToast('niciun cod salvat pentru această aplicație'); return; }
+  if (document.getElementById('lockapp-overlay')) return;
+  if (timeLockAudio) timeLockAudio.pause();
+  const o = document.createElement('div');
+  o.id = 'lockapp-overlay';
+  o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1200;background:#000;';
+  o.innerHTML = `<iframe id="lockapp-iframe" allow="autoplay; fullscreen; clipboard-write" style="width:100%;height:100%;border:none;display:block;background:#000;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals"></iframe>
+<button onclick="closeLockApp(true)" style="position:fixed;bottom:calc(1px + env(safe-area-inset-bottom));left:20px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.16);background:rgba(20,20,26,0.35);color:rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;"><path d="M15 18l-6-6 6-6"/></svg></button>`;
+  document.body.appendChild(o);
+  document.getElementById('lockapp-iframe').srcdoc = code;
+  setLockFrozen(true);
+}
+
+function closeLockApp(resume) {
+  const o = document.getElementById('lockapp-overlay');
+  if (!o) return;
+  o.remove();
+  setLockFrozen(false);
+  if (resume && timeLockAudio) timeLockAudio.play().catch(() => {});
+}
+
+function renderLockAppsList() {
+  const box = document.getElementById('lock-apps-list');
+  if (!box) return;
+  if (!SETTING_LOCK_APPS.length) {
+    box.innerHTML = '<div style="font-family:var(--mono);font-size:10px;color:var(--text4);letter-spacing:0.06em;">nicio aplicație adăugată</div>';
+    return;
+  }
+  const btn = (fn, t, txt, red) => `<button onclick="${fn}" title="${t}" style="width:28px;height:28px;border-radius:50%;border:1px solid ${red ? 'rgba(200,80,80,0.25)' : 'var(--border2)'};background:none;color:${red ? '#e07070' : 'var(--text2)'};cursor:pointer;font-size:12px;">${txt}</button>`;
+  box.innerHTML = SETTING_LOCK_APPS.map(a => `
+<div style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;">
+<div style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(226,201,154,.4);background:rgba(200,169,126,.1);color:var(--accent2);font-family:var(--serif);font-style:italic;font-size:16px;">${lockAppLabel(a)}</div>
+<div style="flex:1;min-width:0;">
+<div style="font-family:var(--sans);font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(a.name)}</div>
+<div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;">${a.from ? 'apare din ' + escHtml(a.from) : 'mereu vizibilă'}</div>
+</div>
+<div style="display:flex;gap:4px;flex-shrink:0;">
+${btn(`editLockApp('${a.id}')`, 'editează', '✎')}
+${btn(`copyLockAppCode('${a.id}')`, 'copiază codul', '⧉')}
+${btn(`openBackupList('app_${a.id}')`, 'backup-uri', '↺')}
+${btn(`deleteLockApp('${a.id}')`, 'șterge', '✕', true)}
+</div>
+</div>`).join('');
+}
+
+function editLockApp(id) {
+  const a = SETTING_LOCK_APPS.find(x => x.id === id);
+  if (!a) return;
+  LOCK_APP_EDIT_ID = id;
+  const $ = i => document.getElementById(i);
+  $('lockapp-name').value = a.name || '';
+  $('lockapp-icon').value = a.icon || '';
+  $('lockapp-from').value = a.from || '';
+  $('lockapp-code').value = '';
+  $('lockapp-code-status').textContent = 'lasă gol = păstrează codul actual · lipește cod nou ca să-l înlocuiești (se face backup)';
+  $('lockapp-form-title').textContent = 'editează: ' + a.name;
+  $('lockapp-cancel-btn').style.display = '';
+  $('lockapp-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelLockAppEdit() {
+  LOCK_APP_EDIT_ID = '';
+  const $ = i => document.getElementById(i);
+  $('lockapp-name').value = '';
+  $('lockapp-icon').value = '';
+  $('lockapp-from').value = '';
+  $('lockapp-code').value = '';
+  $('lockapp-code-status').textContent = 'lipește codul aplicației';
+  $('lockapp-form-title').textContent = 'adaugă aplicație';
+  $('lockapp-cancel-btn').style.display = 'none';
+}
+
+async function saveLockApp() {
+  if (isLocked) { showToast('deblochează mai întâi'); return; }
+  const $ = i => document.getElementById(i);
+  const name = $('lockapp-name').value.trim();
+  const icon = $('lockapp-icon').value.trim();
+  const from = $('lockapp-from').value;
+  const code = $('lockapp-code').value;
+  if (!name) { showToast('dă un nume aplicației'); return; }
+
+  let app = SETTING_LOCK_APPS.find(a => a.id === LOCK_APP_EDIT_ID);
+  const isNew = !app;
+  if (isNew) {
+    if (!code.trim()) { showToast('lipește codul HTML'); return; }
+    app = { id: 'a' + Date.now().toString(36) };
+  }
+
+  if (code.trim()) {
+    if (!isNew) {
+      const old = await loadLockAppCode(app.id);
+      if (old && old !== code) {
+        const ok = await pushBackup('app_' + app.id, old, 'înainte de înlocuire');
+        if (!ok) { showToast('backup eșuat, nu am salvat'); return; }
+      }
+    }
+    const { error } = await sb.from('hope_app_state').upsert([{ key: 'lockapp_' + app.id, value: code }], { onConflict: 'key' });
+    if (error) { showToast('eroare: ' + error.message); return; }
+  }
+
+  app.name = name; app.icon = icon; app.from = from;
+  if (isNew) SETTING_LOCK_APPS.push(app);
+  await saveSettings({ lockApps: SETTING_LOCK_APPS });
+  cancelLockAppEdit();
+  renderLockAppsList();
+  showToast(isNew ? 'aplicație adăugată' : 'aplicație salvată');
+}
+
+async function copyLockAppCode(id) {
+  const code = await loadLockAppCode(id);
+  if (!code) { showToast('niciun cod salvat'); return; }
+  copyText(code, 'cod copiat');
+}
+
+async function deleteLockApp(id) {
+  if (isLocked) { showToast('deblochează mai întâi'); return; }
+  const app = SETTING_LOCK_APPS.find(a => a.id === id);
+  if (!app) return;
+  if (!confirm('Ștergi „' + app.name + '"? Codul se salvează întâi în backup.')) return;
+  const old = await loadLockAppCode(id);
+  const ok = await pushBackup('app_' + id, old, 'înainte de ștergere');
+  if (!ok) { showToast('backup eșuat, nu am șters'); return; }
+  try { await sb.from('hope_app_state').delete().eq('key', 'lockapp_' + id); } catch (e) {}
+  SETTING_LOCK_APPS = SETTING_LOCK_APPS.filter(a => a.id !== id);
+  await saveSettings({ lockApps: SETTING_LOCK_APPS });
+  if (LOCK_APP_EDIT_ID === id) cancelLockAppEdit();
+  renderLockAppsList();
+  showToast('aplicație ștearsă');
 }
 /* ═══════════ SFÂRȘIT BUTON ECRAN BLOCARE ═══════════ */
 
