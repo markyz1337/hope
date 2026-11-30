@@ -8546,6 +8546,7 @@ function editLockApp(id) {
   const $ = i => document.getElementById(i);
   $('lockapp-name').value = a.name || '';
   $('lockapp-icon').value = a.icon || '';
+  $('lockapp-svg').value = a.svg || '';
   $('lockapp-from').value = a.from || '';
   $('lockapp-code').value = '';
   $('lockapp-code-status').textContent = 'lasă gol = păstrează codul actual · lipește cod nou ca să-l înlocuiești (se face backup)';
@@ -8558,11 +8559,11 @@ function cancelLockAppEdit() {
   LOCK_APP_EDIT_ID = '';
   const $ = i => document.getElementById(i);
   $('lockapp-name').value = '';
-  $('lockapp-icon').value = a.icon || '';
-  $('lockapp-svg').value = a.svg || '';
-  $('lockapp-from').value = a.from || '';
+  $('lockapp-icon').value = '';
+  $('lockapp-svg').value = '';
+  $('lockapp-from').value = '';
   $('lockapp-code').value = '';
-  $('lockapp-code-status').textContent = 'lasă gol
+  $('lockapp-code-status').textContent = 'lipește codul aplicației';
   $('lockapp-form-title').textContent = 'adaugă aplicație';
   $('lockapp-cancel-btn').style.display = 'none';
 }
@@ -8574,7 +8575,9 @@ async function saveLockApp() {
   const icon = $('lockapp-icon').value.trim();
   const from = $('lockapp-from').value;
   const code = $('lockapp-code').value;
+  const svgRaw = $('lockapp-svg').value.trim();
   if (!name) { showToast('dă un nume aplicației'); return; }
+  if (svgRaw && !cleanSvg(svgRaw)) { showToast('svg invalid: trebuie să înceapă cu <svg'); return; }
 
   let app = SETTING_LOCK_APPS.find(a => a.id === LOCK_APP_EDIT_ID);
   const isNew = !app;
@@ -8595,7 +8598,7 @@ async function saveLockApp() {
     if (error) { showToast('eroare: ' + error.message); return; }
   }
 
-  app.name = name; app.icon = icon; app.from = from;
+  app.name = name; app.icon = icon; app.svg = cleanSvg(svgRaw); app.from = from;
   if (isNew) SETTING_LOCK_APPS.push(app);
   await saveSettings({ lockApps: SETTING_LOCK_APPS });
   cancelLockAppEdit();
