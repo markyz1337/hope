@@ -1596,6 +1596,8 @@ body.frozen .app,body.frozen .bottom-bar,body.frozen .pin-overlay,body.frozen #l
 .hub-app{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;cursor:pointer;touch-action:manipulation;width:100%;min-width:0;padding:0}
 .hub-app-c{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;font-style:italic;color:var(--accent2);background:linear-gradient(145deg,rgba(226,201,154,.18),rgba(200,169,126,.05));border:1px solid rgba(226,201,154,.4);box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .15s}
 .hub-app:active .hub-app-c{transform:scale(.92)}
+.hub-app-c svg,.lockapp-ico svg{width:24px;height:24px;display:block;color:var(--accent2)}
+.lockapp-ico svg{width:18px;height:18px}
 .hub-app-n{font-family:var(--mono);font-size:8px;letter-spacing:.05em;color:var(--text3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
   #hubThread .sway,#hubThread .t-shine,.hub-open,.hub-open::after{animation:none}
@@ -2892,6 +2894,9 @@ stroke-linecap="round"
 <input class="form-input" id="lockapp-icon" type="text" maxlength="2" placeholder="icon" style="flex:1;text-align:center;" />
 </div>
 <div class="settings-row-sub" style="margin-bottom:10px;">icon: un emoji sau o literă (gol = prima literă din nume)</div>
+<label class="form-label">icon svg (opțional, are prioritate peste icon)</label>
+<div class="settings-row-sub" style="margin-bottom:8px;line-height:1.6;">FORMAT OBLIGATORIU: un singur &lt;svg&gt; cu viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width="1.6", stroke-linecap="round", stroke-linejoin="round". Fără width/height, fără culori fixe (culoarea vine din temă).</div>
+<textarea class="form-textarea" id="lockapp-svg" style="min-height:70px;font-family:var(--mono);font-size:11px;line-height:1.5;margin-bottom:10px;" placeholder='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="..."/></svg>'></textarea>
 <label class="form-label">apare începând cu data (opțional)</label>
 <input class="form-input" id="lockapp-from" type="date" style="margin-bottom:10px;" />
 <label class="form-label">cod html</label>
@@ -8457,7 +8462,17 @@ function visibleLockApps() {
   return SETTING_LOCK_APPS.filter(a => !a.from || (LOCK_MAX_SEEN && LOCK_MAX_SEEN >= a.from));
 }
 
+function cleanSvg(s) {
+  s = (s || '').trim();
+  if (!/^<svg[\s>]/i.test(s)) return '';
+  return s.replace(/<script[\s\S]*?<\/script>/gi, '')
+          .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '')
+          .replace(/javascript:/gi, '');
+}
+
 function lockAppLabel(a) {
+  const svg = cleanSvg(a.svg);
+  if (svg) return svg;
   return escHtml(a.icon || (a.name || '?').charAt(0).toUpperCase());
 }
 
@@ -8510,7 +8525,7 @@ function renderLockAppsList() {
   const btn = (fn, t, txt, red) => `<button onclick="${fn}" title="${t}" style="width:28px;height:28px;border-radius:50%;border:1px solid ${red ? 'rgba(200,80,80,0.25)' : 'var(--border2)'};background:none;color:${red ? '#e07070' : 'var(--text2)'};cursor:pointer;font-size:12px;">${txt}</button>`;
   box.innerHTML = SETTING_LOCK_APPS.map(a => `
 <div style="display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;">
-<div style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(226,201,154,.4);background:rgba(200,169,126,.1);color:var(--accent2);font-family:var(--serif);font-style:italic;font-size:16px;">${lockAppLabel(a)}</div>
+<div class="lockapp-ico" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(226,201,154,.4);background:rgba(200,169,126,.1);color:var(--accent2);font-family:var(--serif);font-style:italic;font-size:16px;">${lockAppLabel(a)}</div>
 <div style="flex:1;min-width:0;">
 <div style="font-family:var(--sans);font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(a.name)}</div>
 <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;">${a.from ? 'apare din ' + escHtml(a.from) : 'mereu vizibilă'}</div>
@@ -8543,10 +8558,11 @@ function cancelLockAppEdit() {
   LOCK_APP_EDIT_ID = '';
   const $ = i => document.getElementById(i);
   $('lockapp-name').value = '';
-  $('lockapp-icon').value = '';
-  $('lockapp-from').value = '';
+  $('lockapp-icon').value = a.icon || '';
+  $('lockapp-svg').value = a.svg || '';
+  $('lockapp-from').value = a.from || '';
   $('lockapp-code').value = '';
-  $('lockapp-code-status').textContent = 'lipește codul aplicației';
+  $('lockapp-code-status').textContent = 'lasă gol
   $('lockapp-form-title').textContent = 'adaugă aplicație';
   $('lockapp-cancel-btn').style.display = 'none';
 }
