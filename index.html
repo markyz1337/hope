@@ -1541,7 +1541,7 @@ pointer-events: none;
 #lockHub{position:fixed;inset:0;z-index:1002;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;
   background:radial-gradient(90% 50% at 50% 110%,rgba(200,169,126,.2),transparent 70%),radial-gradient(70% 40% at 50% 0,rgba(110,90,200,.16),transparent 70%),#0c0c0f;
   }
-@keyframes hubIn{from{opacity:0}to{opacity:1}}
+
 #hubThread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hubThread path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #hubThread .sway{animation:hubSway 9s ease-in-out infinite;transform-origin:50% 50%}
@@ -3177,25 +3177,22 @@ let SETTING_NAV_MODE     = 'today'; // 'today' | 'last' | 'saved' | 'first'
 
 let SETTING_GOTO_TODAY   = true; // păstrat pentru compatibilitate
 let SETTING_VISITOR_LOCK = false;
+
+
+const PIN_TXT = {
+private: ['conținut privat', 'introdu codul de acces'],
+visitor: ['hope', 'introdu codul de acces'],
+creator: ['carnet', 'cod creator'],
+main: ['hope', 'introdu codul PIN']
+};
 function openPinOverlay(mode) {
-pinMode = mode || 'main';
+pinMode = PIN_TXT[mode] ? mode : 'main';
 pinBuffer = '';
 updatePinDots();
 const overlay = document.getElementById('pinOverlay');
-overlay.classList.remove('mode-private');
-if (pinMode === 'private') {
-overlay.classList.add('mode-private');
-document.getElementById('pinTitle').textContent = 'conținut privat';
-document.getElementById('pinSubtitle').textContent = 'introdu codul de acces';
-} else if (pinMode === 'visitor') {
-document.getElementById('pinTitle').textContent = 'hope';
-document.getElementById('pinSubtitle').textContent = 'introdu codul de acces';
-} else {
-
-
-document.getElementById('pinTitle').textContent = 'hope';
-document.getElementById('pinSubtitle').textContent = 'introdu codul PIN';
-}
+overlay.classList.toggle('mode-private', pinMode === 'private');
+document.getElementById('pinTitle').textContent = PIN_TXT[pinMode][0];
+document.getElementById('pinSubtitle').textContent = PIN_TXT[pinMode][1];
 overlay.classList.add('open');
 }
 
@@ -3876,16 +3873,7 @@ const toggleSetting2FA = () => settingToggle('settings-2fa-toggle','settings-2fa
 
 
 
-function openCreatorPin() {
-pinMode = 'main';
-pinBuffer = '';
-updatePinDots();
-const overlay = document.getElementById('pinOverlay');
-overlay.classList.remove('mode-private');
-document.getElementById('pinTitle').textContent = 'carnet';
-document.getElementById('pinSubtitle').textContent = 'cod creator';
-overlay.classList.add('open');
-}
+const openCreatorPin = () => openPinOverlay('creator');
 
 
 function setupHeaderTitleTripleTap() {
@@ -4769,9 +4757,8 @@ node.parentNode.replaceChild(frag, node);
 walkNodes(tmp); return tmp.innerHTML;
 }
 function renderEntries() {
-document.querySelectorAll('.theme-canvas').forEach(c => {
-if (c._raf) cancelAnimationFrame(c._raf);
-});
+document.querySelectorAll('.theme-canvas').forEach(c => { if (c._raf) cancelAnimationFrame(c._raf); });
+document.querySelectorAll('#entries-container iframe').forEach(wipeFrame);
 const container = document.getElementById('entries-container');
 const label = document.getElementById('searchLabel');
 
@@ -6083,22 +6070,19 @@ document.getElementById('fabMain').classList.toggle('open', fabOpen);
 if (fabOpen) closeCalPopup();
 }
 
+const roleApp = r => SETTING_LOCK_APPS.find(a => a.role === r);
+const roleDateOk = app => !app.from || (selectedDate ? dateKey(selectedDate) : todayKey()) >= app.from;
+
 function isRedirectMode() {
-const app = SETTING_LOCK_APPS.find(a => a.role === 'redirect');
-if (!app || !SETTING_REDIRECT_HTML) return false;
-if (!app.from) return true;
-const refKey = selectedDate ? dateKey(selectedDate) : todayKey();
-return refKey >= app.from;
+const app = roleApp('redirect');
+return !!app && !!SETTING_REDIRECT_HTML && roleDateOk(app);
 }
 
-// TikHope e disponibil dacă ești în modul creator, nu e setată nicio dată,
-// sau ziua afișată e >= data de start
+// TikHope: disponibil în modul creator, fără dată setată, sau ziua afișată >= data de start
 function isTikHopeAvailable() {
 if (!isLocked) return true;
-const app = SETTING_LOCK_APPS.find(a => a.role === 'tikhope');
-if (!app || !app.from) return true;
-const refKey = selectedDate ? dateKey(selectedDate) : todayKey();
-return refKey >= app.from;
+const app = roleApp('tikhope');
+return !app || roleDateOk(app);
 }
 
 
@@ -7029,9 +7013,7 @@ if (!isTikHopeAvailable()) { openCreatorPin(); return; }
 const code = await loadTikHopeHtml();
 if (!code) { showToast('niciun cod TikHope salvat (vezi setarile)'); return; }
 if (document.getElementById('tikhope-site-overlay')) return;
-if (!dmAudio.paused) { dmAudio.pause(); syncDateMusicWaves(); }
-if (!entryAudio.paused) { entryAudio.pause(); }
-stopEntryMusicCompletely();
+pauseAllAudio();
 enterTikHopeBlackout();
 window.hopeIsLocked = function() { return isLocked; };
 const overlay = document.createElement('div');
@@ -7045,7 +7027,7 @@ document.getElementById('tikhope-site-iframe').srcdoc = code;
 function closeTikHopeSite() {
 const overlay = document.getElementById('tikhope-site-overlay');
 if (!overlay) return;
-overlay.remove();
+killFrame(overlay);
 exitTikHopeBlackout();
 }
 
@@ -7097,7 +7079,7 @@ function showAccessChoiceModal() {
   const close = () => { o.classList.remove('show'); setTimeout(() => o.remove(), 250); };
   o.addEventListener('click', e => { if (e.target === o) close(); });
   o.querySelector('#ac-close-btn').onclick = close;
-  o.querySelector('#ac-heart-btn').onclick = () => transitionAccessToRedirect();
+  o.querySelector('#ac-heart-btn').onclick = () => { o.remove(); showRedirectModal(); };
   o.querySelector('#ac-tik-btn').onclick = () => { o.remove(); openTikHopeSite(); };
   requestAnimationFrame(() => o.classList.add('show'));
 }
@@ -7105,20 +7087,6 @@ function showAccessChoiceModal() {
 
 
 function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
-
-
-
-
-
-
-
-function transitionAccessToRedirect() {
-const o = document.getElementById('access-choice-overlay');
-if (o) o.remove();
-showRedirectModal();
-}
-
-
 
 
 const HEART_PIN = '2701';
@@ -7165,20 +7133,15 @@ const exitRedirectBlackout = () => exitBlackout('redirect-active');
 
 
 function closeRedirectSite() {
-const overlay = document.getElementById('redirect-site-overlay');
-if (overlay) overlay.remove();
+killFrame(document.getElementById('redirect-site-overlay'));
 exitRedirectBlackout();
 }
 
 function openRedirectSite() {
 if (!SETTING_REDIRECT_HTML) return;
-if (!dmAudio.paused) { dmAudio.pause(); syncDateMusicWaves(); }
-if (!entryAudio.paused) { entryAudio.pause(); }
-stopEntryMusicCompletely();
-
+pauseAllAudio();
 enterRedirectBlackout();
-const existing = document.getElementById('redirect-site-overlay');
-if (existing) existing.remove();
+killFrame(document.getElementById('redirect-site-overlay'));
 const overlay = document.createElement('div');
 overlay.id = 'redirect-site-overlay';
 overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:980;background:#140a10;';
@@ -7853,15 +7816,35 @@ function openLockFrame(id, code) {
   setLockFrozen(true);
 }
 
+function wipeFrame(f) {
+  try {
+    f.contentDocument.querySelectorAll('audio,video').forEach(m => { m.pause(); m.removeAttribute('src'); m.load(); });
+    f.contentWindow.stop();
+  } catch (e) {}
+  f.removeAttribute('srcdoc');
+  f.src = 'about:blank';
+}
+
+function killFrame(box) {
+  if (!box) return;
+  box.querySelectorAll('iframe').forEach(wipeFrame);
+  box.remove();
+}
+
+function pauseAllAudio() {
+  if (!dmAudio.paused) { dmAudio.pause(); syncDateMusicWaves(); }
+  stopEntryMusicCompletely();
+}
+
 function closeLockFrame(id) {
   const o = document.getElementById(id);
   if (!o) return;
-  o.remove();
+  killFrame(o);
   setLockFrozen(false);
 }
 
 function openLockSite() { openLockFrame('lockscreen-site-overlay', SETTING_LOCKSCREEN_HTML); }
-function closeLockSite(resume) { closeLockFrame('lockscreen-site-overlay', resume); }
+function closeLockSite() { closeLockFrame('lockscreen-site-overlay'); }
 
 
 /* un singur listener pentru toate mesajele din iframe-uri */
@@ -7946,7 +7929,7 @@ async function openLockApp(id) {
   openLockFrame('lockapp-overlay', code);
 }
 
-function closeLockApp(resume) { closeLockFrame('lockapp-overlay', resume); }
+function closeLockApp() { closeLockFrame('lockapp-overlay'); }
 
 function renderLockAppsList() {
   const box = document.getElementById('lock-apps-list');
