@@ -1605,8 +1605,6 @@ body.frozen .app,body.frozen .bottom-bar,body.frozen .pin-overlay,body.frozen #l
   #hubThread .t-glow,#hubThread .t-mid,#hubThread .t-core{animation:none;stroke-dashoffset:0}
   #hubThread .t-fiber{animation:none;opacity:1}}
 </style>
-
-</style>
 </head>
 <body class="locked">
 <div id="bootCover" style="position:fixed;inset:0;background:#0c0c0f;z-index:2000;"></div>
@@ -2876,43 +2874,11 @@ stroke-linecap="round"
 </button>
 </div>
 
-<details class="settings-group">
-<summary>
-<span class="sg-txt"><span class="sg-name">aplicații ecran blocare</span><span class="sg-sub">cercuri sub butoane · iframe plin ecran · backup-uri</span></span>
-<span class="sg-chev"></span>
-</summary>
-<div class="settings-group-body">
 
-<div class="settings-section">
-<div class="settings-section-title">aplicații adăugate</div>
-<div id="lock-apps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-</div>
-
-<div class="settings-section">
-<div class="settings-section-title" id="lockapp-form-title">adaugă aplicație</div>
-<div style="display:flex;gap:8px;margin-bottom:8px;">
-<input class="form-input" id="lockapp-name" type="text" placeholder="nume" style="flex:2;" />
-<input class="form-input" id="lockapp-icon" type="text" maxlength="2" placeholder="icon" style="flex:1;text-align:center;" />
-</div>
-<div class="settings-row-sub" style="margin-bottom:10px;">icon: un emoji sau o literă (gol = prima literă din nume)</div>
-<label class="form-label">icon svg (opțional, are prioritate peste icon)</label>
-<div class="settings-row-sub" style="margin-bottom:8px;line-height:1.6;">FORMAT OBLIGATORIU: un singur &lt;svg&gt; cu viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width="1.6", stroke-linecap="round", stroke-linejoin="round". Fără width/height, fără culori fixe (culoarea vine din temă).</div>
-<textarea class="form-textarea" id="lockapp-svg" style="min-height:70px;font-family:var(--mono);font-size:11px;line-height:1.5;margin-bottom:10px;" placeholder='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="..."/></svg>'></textarea>
-<label class="form-label">apare începând cu data (opțional)</label>
-<input class="form-input" id="lockapp-from" type="date" style="margin-bottom:10px;" />
-<label class="form-label">cod html</label>
-<div id="lockapp-code-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.04em;margin-bottom:8px;">lipește codul aplicației</div>
-<textarea class="form-textarea" id="lockapp-code" style="min-height:100px;font-family:var(--mono);font-size:11px;line-height:1.5;" placeholder="lipește aici codul HTML"></textarea>
-<button class="settings-pin-btn" style="width:100%;margin-top:10px;" onclick="saveLockApp()">salvează aplicația</button>
-<button class="settings-pin-btn" id="lockapp-cancel-btn" style="width:100%;margin-top:8px;display:none;" onclick="cancelLockAppEdit()">anulează editarea</button>
-</div>
-
-</div>
-</details>
 
 <details class="settings-group">
 <summary>
-<span class="sg-txt"><span class="sg-name">date &amp; stocare</span><span class="sg-sub">backup CSV · backup-uri cod · fișiere R2</span></span>
+<span class="sg-txt"><span class="sg-name">general &amp; ecran blocare</span><span class="sg-sub">navigare · titlu · buton și aplicații ecran blocare</span></span>
 <span class="sg-chev"></span>
 </summary>
 <div class="settings-group-body">
@@ -2941,7 +2907,7 @@ placeholder="textul titlului..."
 style="flex:2;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;"
 />
 </div>
-<button class="settings-pin-btn" style="width:100%" onclick="saveRedirectSettings()">salvează</button>
+<button class="settings-pin-btn" style="width:100%" onclick="addTitleRule()">salvează</button>
 </div>
 
 <div class="settings-section">
@@ -2960,6 +2926,48 @@ Pe ecranul de blocare de la intrare (parola vizitatori sau „prea devreme") apa
 </div>
 <button class="settings-pin-btn" style="width:100%;margin-bottom:8px;" onclick="saveLockscreenSettings()">salvează</button>
 <button class="settings-pin-btn" style="width:100%;" onclick="openBackupList('lockscreen')">backup-uri ecran blocare</button>
+</div>
+
+<div class="settings-section">
+<div class="settings-section-title">aplicații ecran blocare</div>
+<p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
+Apar ca buline sub cardul de intrare. Fiecare deschide propriul cod HTML într-un ecran plin.
+</p>
+<div id="lock-apps-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+
+<div id="lockapp-form-title" style="font-family:var(--serif);font-size:16px;font-style:italic;color:var(--accent2);margin-bottom:10px;">adaugă aplicație</div>
+<div class="form-group">
+<label class="form-label">nume</label>
+<input type="text" class="form-input" id="lockapp-name" placeholder="numele aplicației..." />
+</div>
+<div class="form-group">
+<label class="form-label">iconiță (o literă sau emoji)</label>
+<input type="text" class="form-input" id="lockapp-icon" maxlength="4" placeholder="ex: ♥" />
+</div>
+<div class="form-group">
+<label class="form-label">sau SVG propriu (opțional)</label>
+<button type="button" onclick="copySvgPrompt()" style="width:100%;margin-bottom:8px;padding:9px;background:rgba(122,162,200,0.1);border:1px solid rgba(122,162,200,0.3);border-radius:10px;color:var(--blue);font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">📋 copiază promptul pentru SVG</button>
+<textarea class="form-textarea" id="lockapp-svg" style="min-height:70px;font-family:var(--mono);font-size:11px;" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>"></textarea>
+</div>
+<div class="form-group">
+<label class="form-label">apare începând cu data (opțional)</label>
+<input type="date" class="form-input" id="lockapp-from" />
+</div>
+<div class="form-group">
+<label class="form-label">rol special</label>
+<select class="form-input" id="lockapp-role">
+<option value="">niciunul</option>
+<option value="tikhope">▶ TikHope (clipuri)</option>
+<option value="redirect">♥ redirecționare</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">cod html</label>
+<div id="lockapp-code-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.04em;margin-bottom:8px;">lipește codul aplicației</div>
+<textarea class="form-textarea" id="lockapp-code" style="min-height:100px;font-family:var(--mono);font-size:11px;line-height:1.5;" placeholder="cod HTML..."></textarea>
+</div>
+<button class="settings-pin-btn" style="width:100%;margin-bottom:8px;" onclick="saveLockApp()">salvează aplicația</button>
+<button class="settings-pin-btn" id="lockapp-cancel-btn" style="width:100%;display:none;" onclick="cancelLockAppEdit()">anulează editarea</button>
 </div>
 
 </div>
@@ -3082,7 +3090,7 @@ style="-webkit-text-security:none;font-size:11px;letter-spacing:0;"
 </summary>
 <div class="settings-group-body">
 
-<div class="settings-section">
+<div class="settings-section" style="display:none">
 <div class="settings-section-title">tikhope (clipuri)</div>
 <p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
 Butonul clipuri și butonul de acces (când e blocat) deschid acest cod într-un ecran plin, direct în aplicație.
@@ -3119,7 +3127,7 @@ style="padding:8px 14px;background:rgba(200,80,80,0.08);border:1px solid rgba(20
 <button class="settings-pin-btn" style="width:100%" onclick="saveTikHopeSettings()">salveaza codul</button>
 </div>
 
-<div class="settings-section">
+<div class="settings-section" style="display:none">
 <div class="settings-section-title">buton redirecționare ♥</div>
 <p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
 Când e activ, butonul + devine ♥ și deschide site-ul de mai jos într-un ecran plin, direct în aplicație (fără să iasă din carnet).
@@ -3148,7 +3156,7 @@ style="width:100%;background:var(--surface);border:1px solid var(--border);borde
 </div>
 <div class="tgl" data-id="settings-redirect-enabled-toggle" data-fn="toggleRedirectEnabled"></div>
 </div>
-<button class="settings-pin-btn" style="width:100%" onclick="saveRedirectSettings()">salvează</button>
+<button class="settings-pin-btn" style="width:100%" onclick="addTitleRule()">salvează</button>
 </div>
 
 </div>
@@ -3171,8 +3179,7 @@ Exportă toate datele (fără TikHope) într-un singur CSV. La import, TOT ce ex
 <button class="settings-pin-btn" style="width:100%;margin-bottom:8px;" onclick="exportAllDataCsv()">exportă tot în CSV</button>
 <button class="settings-pin-btn" style="width:100%;margin-bottom:14px;border-color:rgba(200,80,80,0.35);color:#e07070;background:rgba(200,80,80,0.08);" onclick="document.getElementById('csv-import-input').click()">importă CSV (înlocuiește tot)</button>
 <input type="file" id="csv-import-input" accept=".csv,text/csv" style="display:none" onchange="importAllDataCsv(this.files[0])" />
-<button class="settings-pin-btn" style="width:100%;margin-bottom:8px;" onclick="openBackupList('tikhope')">backup-uri cod TikHope</button>
-<button class="settings-pin-btn" style="width:100%;" onclick="openBackupList('redirect')">backup-uri buton redirecționare</button>
+
 </div>
 
 <div class="settings-section">
@@ -4071,18 +4078,12 @@ tlmt.classList.toggle('on', SETTING_TIMELOCK_MUSIC_ON);
 document.getElementById('settings-timelock-music-group').style.display = SETTING_TIMELOCK_MUSIC_ON ? 'block' : 'none';
 document.getElementById('settings-timelock-music-url').value = SETTING_TIMELOCK_MUSIC_URL;
 renderTitleRulesList();
-document.getElementById('settings-redirect-html').value = '';
-updateRedirectHtmlStatus();
-document.getElementById('settings-redirect-from').value = SETTING_REDIRECT_FROM;
-document.getElementById('settings-tikhope-html').value = '';
-updateTikHopeHtmlStatus();
-document.getElementById('settings-tikhope-from').value = SETTING_TIKHOPE_FROM;
+
 document.getElementById('settings-lockscreen-html').value = '';
 updateLockHtmlStatus();
 
 
-const ret = document.getElementById('settings-redirect-enabled-toggle');
-if (ret) ret.classList.toggle('on', SETTING_REDIRECT_ENABLED);
+
 
 
 
@@ -4335,6 +4336,7 @@ try { LOCK_MAX_SEEN = localStorage.getItem('hope_lock_max_seen') || ''; } catch(
 
 
 
+await syncRoleCodes();
 setUnlocked(false);
 startTimeLockStars();
 if (SETTING_TIME_LOCK && checkTimeLock()) {
@@ -4442,55 +4444,7 @@ updateDynamicTitle();
 showToast('regulă ștearsă');
 }
 
-function toggleRedirectEnabled() {
-SETTING_REDIRECT_ENABLED = !SETTING_REDIRECT_ENABLED;
-saveSettings({ redirectEnabled: SETTING_REDIRECT_ENABLED });
-const t = document.getElementById('settings-redirect-enabled-toggle');
-if (t) t.classList.toggle('on', SETTING_REDIRECT_ENABLED);
-updateFabMainMode();
-showToast(SETTING_REDIRECT_ENABLED ? 'redirecționare activată' : 'redirecționare dezactivată');
-}
 
-async function saveRedirectSettings() {
-  const newHtml = document.getElementById('settings-redirect-html').value;
-  if (newHtml.trim() && SETTING_REDIRECT_HTML && newHtml !== SETTING_REDIRECT_HTML) {
-    const ok = await pushBackup('redirect', SETTING_REDIRECT_HTML, 'înainte de înlocuire');
-    if (!ok) { showToast('backup eșuat, nu am salvat'); return; }
-  }
-  if (newHtml.trim()) {
-    SETTING_REDIRECT_HTML = newHtml;
-  }
-  SETTING_REDIRECT_FROM = document.getElementById('settings-redirect-from').value;
-  saveSettings({ redirectHtml: SETTING_REDIRECT_HTML, redirectFrom: SETTING_REDIRECT_FROM });
-  document.getElementById('settings-redirect-html').value = '';
-  updateRedirectHtmlStatus();
-  updateFabMainMode();
-  showToast('setări redirecționare salvate');
-}
-
-
-function updateRedirectHtmlStatus() {
-const el = document.getElementById('settings-redirect-html-status');
-if (!el) return;
-el.textContent = SETTING_REDIRECT_HTML
-? `cod salvat: ${SETTING_REDIRECT_HTML.length.toLocaleString('ro-RO')} caractere`
-: 'niciun cod salvat';
-}
-
-
-
-async function clearRedirectHtmlOnly() {
-  if (!SETTING_REDIRECT_HTML) { showToast('niciun cod de șters'); return; }
-  if (!confirm('Ștergi codul salvat? Se face backup automat.')) return;
-  const ok = await pushBackup('redirect', SETTING_REDIRECT_HTML, 'înainte de ștergere');
-  if (!ok) { showToast('backup eșuat, nu am șters'); return; }
-  SETTING_REDIRECT_HTML = '';
-  saveSettings({ redirectHtml: '' });
-  document.getElementById('settings-redirect-html').value = '';
-  updateRedirectHtmlStatus();
-  updateFabMainMode();
-  showToast('cod șters (backup salvat)');
-}
 
 
 
@@ -6567,29 +6521,24 @@ if (fabOpen) closeCalPopup();
 }
 
 function isRedirectMode() {
-if (!SETTING_REDIRECT_ENABLED) return false;
-if (!SETTING_REDIRECT_HTML) return false;
-
-if (!SETTING_REDIRECT_FROM) return true;
+const app = SETTING_LOCK_APPS.find(a => a.role === 'redirect');
+if (!app || !SETTING_REDIRECT_HTML) return false;
+if (!app.from) return true;
 const refKey = selectedDate ? dateKey(selectedDate) : todayKey();
-return refKey >= SETTING_REDIRECT_FROM;
+return refKey >= app.from;
 }
 
 // TikHope e disponibil dacă ești în modul creator, nu e setată nicio dată,
 // sau ziua afișată e >= data de start
 function isTikHopeAvailable() {
 if (!isLocked) return true;
-if (!SETTING_TIKHOPE_FROM) return true;
+const app = SETTING_LOCK_APPS.find(a => a.role === 'tikhope');
+if (!app || !app.from) return true;
 const refKey = selectedDate ? dateKey(selectedDate) : todayKey();
-return refKey >= SETTING_TIKHOPE_FROM;
+return refKey >= app.from;
 }
 
-function saveTikHopeFrom(val) {
-SETTING_TIKHOPE_FROM = val || '';
-saveSettings({ tikhopeFrom: SETTING_TIKHOPE_FROM });
-updateFabMainMode();
-showToast(SETTING_TIKHOPE_FROM ? 'dată start TikHope salvată' : 'dată start TikHope ștearsă');
-}
+
 
 
 
@@ -6993,16 +6942,6 @@ Script.complete();
 
 
 
-function copyRedirectHtml() {
-  if (!SETTING_REDIRECT_HTML) { showToast('niciun cod salvat'); return; }
-  copyText(SETTING_REDIRECT_HTML, 'cod copiat');
-}
-
-async function copyTikHopeHtml() {
-  const code = await loadTikHopeHtml();
-  if (!code) { showToast('niciun cod salvat'); return; }
-  copyText(code, 'cod copiat');
-}
 
 function copyR2Link(key, type) {
   const direct = type === 'direct';
@@ -7503,64 +7442,19 @@ let SETTING_TIKHOPE_HTML = null;
 
 async function loadTikHopeHtml(force) {
 if (SETTING_TIKHOPE_HTML !== null && !force) return SETTING_TIKHOPE_HTML;
-try {
-const { data, error } = await sb.from('hope_app_state').select('value').eq('key', 'tikhope_html').single();
-if (!error && data) {
-SETTING_TIKHOPE_HTML = data.value || '';
+const app = SETTING_LOCK_APPS.find(a => a.role === 'tikhope');
+SETTING_TIKHOPE_HTML = app ? await loadLockAppCode(app.id) : '';
 return SETTING_TIKHOPE_HTML;
 }
-if (error && error.code === 'PGRST116') {
-SETTING_TIKHOPE_HTML = '';
-return '';
-}
-} catch(e) {}
-return '';
-}
-
-async function updateTikHopeHtmlStatus() {
-const el = document.getElementById('settings-tikhope-html-status');
-if (!el) return;
-el.textContent = 'se verifica...';
-const code = await loadTikHopeHtml();
-el.textContent = code ? ('cod salvat: ' + code.length.toLocaleString('ro-RO') + ' caractere') : 'niciun cod salvat';
-}
-
-async function saveTikHopeSettings() {
-  const ta = document.getElementById('settings-tikhope-html');
-  const newHtml = ta.value;
-  if (!newHtml.trim()) { showToast('lipeste mai intai codul'); return; }
-  const old = await loadTikHopeHtml(true);
-  if (old && old !== newHtml) {
-    const ok = await pushBackup('tikhope', old, 'înainte de înlocuire');
-    if (!ok) { showToast('backup eșuat, nu am salvat'); return; }
-  }
-  try {
-    const { error } = await sb.from('hope_app_state').upsert([{ key: 'tikhope_html', value: newHtml }], { onConflict: 'key' });
-    if (error) { showToast('eroare: ' + error.message); return; }
-  } catch(e) { showToast('eroare la salvare'); return; }
-  SETTING_TIKHOPE_HTML = newHtml;
-  ta.value = '';
-  updateTikHopeHtmlStatus();
-  showToast('cod TikHope salvat');
-}
 
 
 
 
-async function clearTikHopeHtmlOnly() {
-  const code = await loadTikHopeHtml(true);
-  if (!code) { showToast('niciun cod de sters'); return; }
-  if (!confirm('Stergi codul salvat? Se face backup automat.')) return;
-  const ok = await pushBackup('tikhope', code, 'înainte de ștergere');
-  if (!ok) { showToast('backup eșuat, nu am șters'); return; }
-  try {
-    const { error } = await sb.from('hope_app_state').upsert([{ key: 'tikhope_html', value: '' }], { onConflict: 'key' });
-    if (error) { showToast('eroare: ' + error.message); return; }
-  } catch(e) { showToast('eroare la stergere'); return; }
-  SETTING_TIKHOPE_HTML = '';
-  updateTikHopeHtmlStatus();
-  showToast('cod sters (backup salvat)');
-}
+
+
+
+
+
 
 
 
@@ -7770,7 +7664,11 @@ const CSV_TABLES = [
   { name: 'hope_app_state',  pk: 'key'  },
   { name: 'hope_drafts',     pk: 'id'   },
 ];
-const CSV_EXCLUDED_STATE_KEYS = ['tikhope_html', 'backup_tikhope_html'];
+const CSV_EXCLUDED_STATE_KEYS = ['tikhope_html'];
+const CSV_EXCLUDED_STATE_PREFIXES = ['backup_', 'lockapp_'];
+function isExcludedStateKey(k) {
+  return CSV_EXCLUDED_STATE_KEYS.includes(k) || CSV_EXCLUDED_STATE_PREFIXES.some(p => String(k).startsWith(p));
+}
 
 function setCsvStatus(msg) {
   const el = document.getElementById('csv-status');
@@ -7811,36 +7709,24 @@ async function restoreBackup(kind, idx) {
   const arr = await loadBackups(kind);
   const item = arr[idx];
   if (!item) return false;
-  if (!confirm('Restaurezi această versiune? Versiunea curentă va fi salvată în backup.')) return false;
+  if (!confirm('Restaurezi aceasta versiune? Versiunea curenta va fi salvata in backup.')) return false;
   const isApp = kind.startsWith('app_');
   const appId = isApp ? kind.slice(4) : '';
-  const current = isApp ? await loadLockAppCode(appId)
-                : kind === 'tikhope' ? await loadTikHopeHtml(true)
-                : kind === 'lockscreen' ? SETTING_LOCKSCREEN_HTML
-                : SETTING_REDIRECT_HTML;
+  const current = isApp ? await loadLockAppCode(appId) : SETTING_LOCKSCREEN_HTML;
   if (current && current !== item.code) {
-    const ok = await pushBackup(kind, current, 'înainte de restaurare');
-    if (!ok) { showToast('backup eșuat, am anulat'); return false; }
+    const ok = await pushBackup(kind, current, 'inainte de restaurare');
+    if (!ok) { showToast('backup esuat, am anulat'); return false; }
   }
   if (isApp) {
     const { error } = await sb.from('hope_app_state').upsert([{ key: 'lockapp_' + appId, value: item.code }], { onConflict: 'key' });
     if (error) { showToast('eroare: ' + error.message); return false; }
-  } else if (kind === 'tikhope') {
-    const { error } = await sb.from('hope_app_state').upsert([{ key: 'tikhope_html', value: item.code }], { onConflict: 'key' });
-    if (error) { showToast('eroare: ' + error.message); return false; }
-    SETTING_TIKHOPE_HTML = item.code;
-    updateTikHopeHtmlStatus();
-  } else if (kind === 'lockscreen') {
+  } else {
     SETTING_LOCKSCREEN_HTML = item.code;
     await saveSettings({ lockscreenHtml: item.code });
     updateLockHtmlStatus();
-  } else {
-    SETTING_REDIRECT_HTML = item.code;
-    await saveSettings({ redirectHtml: item.code });
-    updateRedirectHtmlStatus();
-    updateFabMainMode();
   }
-  showToast('versiune restaurată');
+  await syncRoleCodes();
+  showToast('versiune restaurata');
   return true;
 }
 
@@ -7929,7 +7815,7 @@ async function buildSnapshot() {
   const snap = {};
   for (const t of CSV_TABLES) {
     let rows = await fetchAllRows(t.name, t.pk);
-    if (t.name === 'hope_app_state') rows = rows.filter(r => !CSV_EXCLUDED_STATE_KEYS.includes(r.key));
+    if (t.name === 'hope_app_state') rows = rows.filter(r => !isExcludedStateKey(r.key));
     snap[t.name] = rows;
   }
   return snap;
@@ -8006,10 +7892,15 @@ function parseCsv(text) {
 async function replaceAllData(data) {
   for (const t of CSV_TABLES) {
     let q = sb.from(t.name).delete();
-    if (t.name === 'hope_app_state') q = q.not('key', 'in', '(' + CSV_EXCLUDED_STATE_KEYS.join(',') + ')');
-    else q = q.not(t.pk, 'is', null);
+    if (t.name === 'hope_app_state') {
+      q = q.not('key', 'in', '(' + CSV_EXCLUDED_STATE_KEYS.join(',') + ')')
+           .not('key', 'like', 'backup\\_%')
+           .not('key', 'like', 'lockapp\\_%');
+    } else {
+      q = q.not(t.pk, 'is', null);
+    }
     const { error } = await q;
-    if (error) throw new Error('ștergere ' + t.name + ': ' + error.message);
+    if (error) throw new Error('stergere ' + t.name + ': ' + error.message);
   }
   for (const t of CSV_TABLES) {
     const rows = data[t.name] || [];
@@ -8037,7 +7928,7 @@ async function importAllDataCsv(file) {
       if (!incoming[tName]) { showToast('tabel necunoscut: ' + tName); return; }
       let obj;
       try { obj = JSON.parse(json); } catch (e) { showToast('rând invalid: ' + (i + 1)); return; }
-      if (tName === 'hope_app_state' && CSV_EXCLUDED_STATE_KEYS.includes(obj.key)) continue;
+      if (tName === 'hope_app_state' && isExcludedStateKey(obj.key)) continue;
       incoming[tName].push(obj);
     }
     const total = CSV_TABLES.reduce((a, t) => a + incoming[t.name].length, 0);
@@ -8438,7 +8329,12 @@ function closeLockSite(resume) {
 
 /* codul din iframe poate cere singur închiderea: parent.postMessage({type:'hope-close-lockscreen'},'*') */
 window.addEventListener('message', e => {
-  if (e.data && e.data.type === 'hope-close-lockscreen') { closeLockSite(true); closeLockApp(true); }
+  if (e.data && e.data.type === 'hope-close-lockscreen') {
+    closeLockSite(true);
+    closeLockApp(true);
+    closeTikHopeSite();
+    if (document.getElementById('redirect-site-overlay')) closeRedirectSite();
+  }
 });
 
 function setupLockSiteButton() {
@@ -8452,6 +8348,13 @@ function setupLockSiteButton() {
 let SETTING_LOCK_APPS = [];   // [{id, name, icon, from}] — codul stă separat în hope_app_state, cheia lockapp_<id>
 let LOCK_MAX_SEEN = '';       // cea mai îndepărtată zi la care ai ajuns vreodată în carnet
 let LOCK_APP_EDIT_ID = '';
+
+async function syncRoleCodes() {
+  SETTING_TIKHOPE_HTML = null;
+  const r = SETTING_LOCK_APPS.find(a => a.role === 'redirect');
+  SETTING_REDIRECT_HTML = r ? await loadLockAppCode(r.id) : '';
+  updateFabMainMode();
+}
 
 function noteLockSeen(key) {
   if (!key || (LOCK_MAX_SEEN && key <= LOCK_MAX_SEEN)) return;
@@ -8529,7 +8432,7 @@ function renderLockAppsList() {
 <div class="lockapp-ico" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(226,201,154,.4);background:rgba(200,169,126,.1);color:var(--accent2);font-family:var(--serif);font-style:italic;font-size:16px;">${lockAppLabel(a)}</div>
 <div style="flex:1;min-width:0;">
 <div style="font-family:var(--sans);font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(a.name)}</div>
-<div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;">${a.from ? 'apare din ' + escHtml(a.from) : 'mereu vizibilă'}</div>
+<div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;">${a.from ? 'apare din ' + escHtml(a.from) : 'mereu vizibilă'}${a.role === 'tikhope' ? ' · ▶ TikHope' : a.role === 'redirect' ? ' · ♥ redirecționare' : ''}</div>
 </div>
 <div style="display:flex;gap:4px;flex-shrink:0;">
 ${btn(`editLockApp('${a.id}')`, 'editează', '✎')}
@@ -8548,7 +8451,8 @@ function editLockApp(id) {
   $('lockapp-name').value = a.name || '';
   $('lockapp-icon').value = a.icon || '';
   $('lockapp-svg').value = a.svg || '';
-  $('lockapp-from').value = a.from || '';
+$('lockapp-from').value = a.from || '';
+  $('lockapp-role').value = a.role || '';
   $('lockapp-code').value = '';
   $('lockapp-code-status').textContent = 'lasă gol = păstrează codul actual · lipește cod nou ca să-l înlocuiești (se face backup)';
   $('lockapp-form-title').textContent = 'editează: ' + a.name;
@@ -8564,7 +8468,8 @@ function cancelLockAppEdit() {
   $('lockapp-svg').value = '';
   $('lockapp-from').value = '';
   $('lockapp-code').value = '';
-  $('lockapp-code-status').textContent = 'lipește codul aplicației';
+$('lockapp-code-status').textContent = 'lipește codul aplicației';
+  $('lockapp-role').value = '';
   $('lockapp-form-title').textContent = 'adaugă aplicație';
   $('lockapp-cancel-btn').style.display = 'none';
 }
@@ -8599,12 +8504,28 @@ async function saveLockApp() {
     if (error) { showToast('eroare: ' + error.message); return; }
   }
 
-  app.name = name; app.icon = icon; app.svg = cleanSvg(svgRaw); app.from = from;
+const role = $('lockapp-role').value;
+if (role) SETTING_LOCK_APPS.forEach(a => { if (a.role === role) a.role = ''; });
+app.name = name; app.icon = icon; app.svg = cleanSvg(svgRaw); app.from = from; app.role = role;
   if (isNew) SETTING_LOCK_APPS.push(app);
   await saveSettings({ lockApps: SETTING_LOCK_APPS });
   cancelLockAppEdit();
   renderLockAppsList();
-  showToast(isNew ? 'aplicație adăugată' : 'aplicație salvată');
+await syncRoleCodes();
+showToast(isNew ? 'aplicație adăugată' : 'aplicație salvată');
+}
+
+function copySvgPrompt() {
+  copyText(`Fă-mi un SVG pentru iconița: [DESCRIE AICI ICONIȚA]
+
+Reguli obligatorii:
+- începe direct cu <svg, fără alt text în jur (doar codul)
+- viewBox="0 0 24 24", fără atributele width și height
+- culori doar cu currentColor (fără culori fixe, fără gradient-uri)
+- stil contur: fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+- un singur element simplu sau câteva forme simple
+- fără <style>, <script>, <image> sau id-uri
+- dă-mi doar codul SVG, într-un singur bloc`, 'prompt copiat');
 }
 
 async function copyLockAppCode(id) {
@@ -8626,6 +8547,7 @@ async function deleteLockApp(id) {
   await saveSettings({ lockApps: SETTING_LOCK_APPS });
   if (LOCK_APP_EDIT_ID === id) cancelLockAppEdit();
   renderLockAppsList();
+await syncRoleCodes();
   showToast('aplicație ștearsă');
 }
 /* ═══════════ SFÂRȘIT BUTON ECRAN BLOCARE ═══════════ */
