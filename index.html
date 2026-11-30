@@ -1451,14 +1451,7 @@ transition: all 0.15s;
 }
 .settings-pin-btn:hover { background: rgba(200,169,126,0.18); }
 
-.settings-time-input {
-background: var(--surface); border: 1px solid var(--border);
-border-radius: 10px; padding: 7px 12px; color: var(--text);
-font-family: var(--mono); font-size: 13px;
-outline: none; transition: border-color 0.2s;
-width: 90px; text-align: center;
-}
-.settings-time-input:focus { border-color: var(--border2); }
+
 
 .header-title { cursor: default; transition: color 0.2s; }
 .header-title.unlocked-mode { cursor: pointer; }
@@ -1876,30 +1869,8 @@ stroke-width="1.6"
 </div>
 
 
-<div
-class="pin-overlay"
-id="timeLockOverlay"
-style="flex-direction:column;gap:16px;overflow:hidden;position:fixed;top:0;left:0;right:0;bottom:0;inset:0;background:#0c0c0f;z-index:1000;"
->
-<canvas
-id="timeLockStarsCanvas"
-style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"
-></canvas>
 
-<div
-class="pin-modal"
-style="align-items:center;gap:16px;position:relative;z-index:1;"
-id="timeLockModal"
->
-<div class="pin-title" id="timeLockTitle">prea devreme 🌙</div>
-<div class="pin-subtitle" id="timeLockSubtitle"></div>
-<div
-id="timeLockCountdown"
-style="font-family:var(--mono);font-size:28px;color:var(--accent2);letter-spacing:0.08em;"
-></div>
 
-</div>
-</div>
 
 
 <div class="pin-overlay" id="pinOverlay">
@@ -2913,7 +2884,7 @@ style="flex:2;background:var(--surface);border:1px solid var(--border);border-ra
 <div class="settings-section">
 <div class="settings-section-title">buton ecran blocare</div>
 <p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
-Pe ecranul de blocare de la intrare (parola vizitatori sau „prea devreme") apare un buton care deschide acest cod într-un ecran plin. Fără cod salvat, butonul nu apare.
+Pe ecranul de blocare de la intrare (parola vizitatori) apare un buton care deschide acest cod într-un ecran plin. Fără cod salvat, butonul nu apare.
 </p>
 <div class="form-group" style="margin-bottom:10px;">
 <label class="form-label">cod html</label>
@@ -2976,7 +2947,7 @@ Apar ca buline sub cardul de intrare. Fiecare deschide propriul cod HTML într-u
 
 <details class="settings-group">
 <summary>
-<span class="sg-txt"><span class="sg-name">securitate</span><span class="sg-sub">parole · vizitatori · orar · ecran așteptare</span></span>
+<span class="sg-txt"><span class="sg-name">securitate</span><span class="sg-sub">parole · vizitatori</span></span>
 <span class="sg-chev"></span>
 </summary>
 <div class="settings-group-body">
@@ -3025,142 +2996,13 @@ style="-webkit-text-security:none;letter-spacing:0.02em;"
 </div>
 </div>
 
-<div class="settings-section">
-<div class="settings-section-title">restricție orar</div>
-<div class="settings-row">
-<div>
-<div class="settings-row-label">Activează restricție orar</div>
-<div class="settings-row-sub" id="settings-time-lock-sub">dezactivat</div>
-</div>
-<div class="tgl" data-id="settings-time-lock-toggle" data-fn="toggleSettingTimeLock"></div>
-</div>
-<div id="settings-time-lock-group" style="display:none;margin-top:8px;">
-<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-<div style="flex:1">
-<div class="settings-row-label" style="font-size:12px;">Blocat înainte de</div>
-<input class="settings-time-input" id="settings-time-start" type="time" value="20:00" onchange="saveTimeLockHours()" />
-</div>
-<div style="color:var(--text3);font-family:var(--mono);font-size:12px;padding-top:18px;">→</div>
-<div style="flex:1">
-<div class="settings-row-label" style="font-size:12px;">Deblocat până la</div>
-<input class="settings-time-input" id="settings-time-end" type="time" value="03:00" onchange="saveTimeLockHours()" />
-</div>
-</div>
-<div style="font-family:var(--mono);font-size:10px;color:var(--text4);line-height:1.6;">
-Accesibil liber între orele setate. În afara intervalului → parolă vizitatori.
-</div>
-</div>
-</div>
 
-<div class="settings-section">
-<div class="settings-section-title">melodie ecran așteptare</div>
-<div class="settings-row">
-<div>
-<div class="settings-row-label">Pornește la atingere</div>
-<div class="settings-row-sub">se aude în timp ce aștepți</div>
-</div>
-<div class="tgl" data-id="settings-timelock-music-toggle" data-fn="toggleTimelockMusic"></div>
-</div>
-<div id="settings-timelock-music-group" style="display:none;margin-top:8px;">
-<div class="form-group" style="margin-bottom:8px;">
-<label class="form-label">încarcă fișier audio</label>
-<div class="up-row" data-file="timelock-music-file-input" data-st="timelock-music-upload-status" data-to="settings-timelock-music-url" data-ico="music" data-acc="audio/*,.mp3,.ogg,.wav,.flac,.aac,.m4a" data-lbl="alege fișier audio"></div>
-</div>
-<div class="form-group" style="margin-bottom:8px;">
-<label class="form-label">sau link / referință r2:</label>
-<input
-class="settings-pin-input"
-id="settings-timelock-music-url"
-placeholder="https://... sau r2:music/..."
-style="-webkit-text-security:none;font-size:11px;letter-spacing:0;"
-/>
-</div>
-<button class="settings-pin-btn" style="width:100%;margin-top:4px;" onclick="saveTimelockMusic()">salvează melodia</button>
-</div>
-</div>
 
 </div>
 </details>
 
 
-<details class="settings-group">
-<summary>
-<span class="sg-txt"><span class="sg-name">tikhope &amp; ♥</span><span class="sg-sub">clipuri · buton redirecționare</span></span>
-<span class="sg-chev"></span>
-</summary>
-<div class="settings-group-body">
 
-<div class="settings-section" style="display:none">
-<div class="settings-section-title">tikhope (clipuri)</div>
-<p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
-Butonul clipuri și butonul de acces (când e blocat) deschid acest cod într-un ecran plin, direct în aplicație.
-</p>
-
-<div class="form-group" style="margin-bottom:14px;">
-<label class="form-label">activ începând cu data (opțional)</label>
-<div style="display:flex;gap:8px;">
-<input
-type="date"
-id="settings-tikhope-from"
-onchange="saveTikHopeFrom(this.value)"
-style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;"
-/>
-<button
-onclick="document.getElementById('settings-tikhope-from').value='';saveTikHopeFrom('')"
-style="padding:8px 14px;background:rgba(200,80,80,0.08);border:1px solid rgba(200,80,80,0.25);border-radius:10px;color:#e07070;font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;"
->șterge</button>
-</div>
-<div class="settings-row-sub" style="margin-top:6px;line-height:1.6;">
-înainte de această dată apare un lacăt (cere parola de creator). Se salvează automat.
-</div>
-</div>
-
-<div class="form-group" style="margin-bottom:10px;">
-<label class="form-label">cod html tikhope</label>
-<div id="settings-tikhope-html-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.04em;margin-bottom:8px;">niciun cod salvat</div>
-<div style="display:flex;gap:8px;margin-bottom:10px;">
-<button onclick="copyTikHopeHtml()" style="flex:1;padding:9px;background:rgba(122,162,200,0.1);border:1px solid rgba(122,162,200,0.3);border-radius:10px;color:var(--blue);font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">copiaza codul salvat</button>
-<button onclick="clearTikHopeHtmlOnly()" style="flex:1;padding:9px;background:rgba(200,80,80,0.08);border:1px solid rgba(200,80,80,0.25);border-radius:10px;color:#e07070;font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">sterge codul salvat</button>
-</div>
-<textarea class="form-textarea" id="settings-tikhope-html" style="min-height:100px;font-family:var(--mono);font-size:11px;line-height:1.5;" placeholder="lipeste aici codul HTML NOU (inlocuieste complet codul salvat la apasarea butonului salveaza)"></textarea>
-</div>
-<button class="settings-pin-btn" style="width:100%" onclick="saveTikHopeSettings()">salveaza codul</button>
-</div>
-
-<div class="settings-section" style="display:none">
-<div class="settings-section-title">buton redirecționare ♥</div>
-<p style="font-family:var(--serif);font-size:13px;font-style:italic;color:var(--text3);line-height:1.6;margin-bottom:12px;">
-Când e activ, butonul + devine ♥ și deschide site-ul de mai jos într-un ecran plin, direct în aplicație (fără să iasă din carnet).
-</p>
-<div class="form-group" style="margin-bottom:10px;">
-<label class="form-label">cod html al site-ului</label>
-<div id="settings-redirect-html-status" style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:0.04em;margin-bottom:8px;">niciun cod salvat</div>
-<div style="display:flex;gap:8px;margin-bottom:10px;">
-<button onclick="copyRedirectHtml()" style="flex:1;padding:9px;background:rgba(122,162,200,0.1);border:1px solid rgba(122,162,200,0.3);border-radius:10px;color:var(--blue);font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">📋 copiază codul salvat</button>
-<button onclick="clearRedirectHtmlOnly()" style="flex:1;padding:9px;background:rgba(200,80,80,0.08);border:1px solid rgba(200,80,80,0.25);border-radius:10px;color:#e07070;font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:0.05em;">🗑️ șterge codul salvat</button>
-</div>
-<textarea class="form-textarea" id="settings-redirect-html" style="min-height:100px;font-family:var(--mono);font-size:11px;line-height:1.5;" placeholder="lipește aici codul HTML NOU (înlocuiește complet codul salvat la apăsarea butonului salvează)"></textarea>
-</div>
-<div class="form-group" style="margin-bottom:10px;">
-<label class="form-label">activ începând cu data (opțional)</label>
-<input
-type="date"
-id="settings-redirect-from"
-style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;"
-/>
-</div>
-<div class="settings-row" style="margin-bottom:10px;">
-<div>
-<div class="settings-row-label">Activează redirecționarea</div>
-<div class="settings-row-sub">butonul + devine ♥ și deschide site-ul</div>
-</div>
-<div class="tgl" data-id="settings-redirect-enabled-toggle" data-fn="toggleRedirectEnabled"></div>
-</div>
-<button class="settings-pin-btn" style="width:100%" onclick="addTitleRule()">salvează</button>
-</div>
-
-</div>
-</details>
 
 
 <details class="settings-group">
@@ -3277,19 +3119,8 @@ let dmBannerHiddenEnabled = false;
 let isLocked = true;
 let fabReady = false;
 
-let SETTING_TIMELOCK_MUSIC_URL = '';
 let SETTING_TITLE_RULES = [];
 let SETTING_REDIRECT_HTML = '';
-
-let SETTING_REDIRECT_FROM = '';
-let SETTING_REDIRECT_ENABLED = false;
-let SETTING_TIKHOPE_FROM = '';
-
-
-
-let SETTING_TIMELOCK_MUSIC_ON  = false;
-let timeLockAudio = null;
-let timeLockBypassed = false;
 
 
 
@@ -3346,9 +3177,6 @@ let SETTING_NAV_MODE     = 'today'; // 'today' | 'last' | 'saved' | 'first'
 
 let SETTING_GOTO_TODAY   = true; // păstrat pentru compatibilitate
 let SETTING_VISITOR_LOCK = false;
-let SETTING_TIME_LOCK    = false;
-let SETTING_TIME_LOCK_HOUR  = '20:00';
-let SETTING_TIME_LOCK_END   = '03:00';
 function openPinOverlay(mode) {
 pinMode = mode || 'main';
 pinBuffer = '';
@@ -3463,78 +3291,36 @@ if (pinBuffer.length > 0) { pinBuffer = pinBuffer.slice(0, -1); updatePinDots();
 
 
 function finishCreatorUnlock() {
-_pinModeOverride = null;
 document.getElementById('pinOverlay').classList.remove('open');
-document.getElementById('timeLockOverlay')?.classList.remove('open');
-clearInterval(timeLockInterval);
 document.body.style.overflow = '';
 document.body.style.position = '';
 document.body.style.width = '';
-
-if (timeLockAudio) { timeLockAudio.pause(); timeLockAudio = null; }
-
 pinBuffer = '';
 updatePinDots();
 setUnlocked(true);
-
-if (timeLockBypassed === false && SETTING_TIME_LOCK && checkTimeLock()) {
-timeLockBypassed = true;
-userHasInteracted = true;
-updateFabMainMode();
-continueInitAfterAuth();
-}
 }
 
 function checkPin() {
-if (pinBuffer === PIN_CODE) {
-pinBuffer = '';
-updatePinDots();
-
-if (SETTING_2FA_ENABLED && !is2FAVerifiedToday()) {
-document.getElementById('pinOverlay').classList.remove('open');
-pending2FAAction = 'creator';
-openPassword2FAOverlay();
-return;
-}
-
-finishCreatorUnlock();
-return;
-}
-if (_pinModeOverride === 'creator') {
-pinError();
-_pinModeOverride = null;
-return;
-}
-if (pinMode === 'private') {
-if (pinBuffer === PIN_PRIVATE) {
+const kind = pinBuffer === PIN_CODE ? 'creator'
+: pinMode === 'private' && pinBuffer === PIN_PRIVATE ? 'private'
+: pinMode === 'visitor' && pinBuffer === PIN_VISITOR ? 'visitor' : '';
+if (!kind) return pinError();
+if (kind === 'private') {
 isPrivateUnlocked = true;
 closePinOverlay();
-document.querySelectorAll('.private-overlay, .private-img-overlay').forEach(el => {
-el.classList.add('revealed');
-});
+document.querySelectorAll('.private-overlay, .private-img-overlay').forEach(el => el.classList.add('revealed'));
 showToast('conținut privat deblocat');
-} else {
-pinError();
-}
 return;
 }
-if (pinMode === 'visitor') {
-if (pinBuffer === PIN_VISITOR) {
 pinBuffer = '';
 updatePinDots();
 if (SETTING_2FA_ENABLED && !is2FAVerifiedToday()) {
 document.getElementById('pinOverlay').classList.remove('open');
-pending2FAAction = 'visitor';
+pending2FAAction = kind;
 openPassword2FAOverlay();
 return;
 }
-finishVisitorUnlock();
-} else {
-pinError();
-}
-return;
-}
-pinError();
+kind === 'creator' ? finishCreatorUnlock() : finishVisitorUnlock();
 }
 
 async function bootApp() {
@@ -3565,7 +3351,7 @@ async function bootApp() {
   updateFabMainMode();
 }
 
-const continueInitAfterAuth = bootApp;
+
 
 
 
@@ -3596,41 +3382,23 @@ if (el) el.remove();
 
 function setUnlocked(unlocked) {
 isLocked = !unlocked;
+document.body.classList.toggle('locked', !unlocked);
+document.getElementById('lockBadge').classList.toggle('unlocked', unlocked);
+document.getElementById('lockLabel').textContent = unlocked ? 'deblocat' : 'blocat';
+document.getElementById('lockIcon').innerHTML = unlocked
+? `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1" stroke-linecap="round"/>`
+: `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4" stroke-linecap="round"/>`;
+document.getElementById('fabWrap').classList.toggle('redirect-visible', !unlocked);
+document.getElementById('headerTitle').classList.toggle('unlocked-mode', unlocked);
 if (unlocked) {
-document.body.classList.remove('locked');
-document.getElementById('lockBadge').classList.add('unlocked');
-document.getElementById('lockLabel').textContent = 'deblocat';
-document.getElementById('lockIcon').innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1" stroke-linecap="round"/>`;
-document.getElementById('fabWrap').classList.remove('redirect-visible');
-updateFabMainMode();
-
-document.getElementById('headerTitle').classList.add('unlocked-mode');
 showToast('deblocat');
 buildCarousel();
 renderEntries();
-
 } else {
-document.body.classList.add('locked');
-document.getElementById('lockBadge').classList.remove('unlocked');
-document.getElementById('lockLabel').textContent = 'blocat';
-document.getElementById('lockIcon').innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4" stroke-linecap="round"/>`;
-document.getElementById('fabWrap').classList.add('redirect-visible');
-
-
-
-
-
-
-
-
-updateFabMainMode();
-
-document.getElementById('headerTitle').classList.remove('unlocked-mode');
 closeFab();
 document.querySelectorAll('.backdrop.open').forEach(m => m.classList.remove('open'));
-updateFabMainMode();
-
 }
+updateFabMainMode();
 }
 
 document.getElementById('lockBadge').addEventListener('click', () => {
@@ -3919,9 +3687,7 @@ container.innerHTML = html;
 syncDateMusicWaves();
 return;
 }
-const allDates = [...new Set(entries.map(e => dateKey(e.posted_at)))].sort();
-const dmDates = Object.keys(dateMusicMap);
-const allAvail = [...new Set([...allDates, ...dmDates])].sort();
+const allAvail = availDates();
 
 let prev = null, next = null;
 for (const d of allAvail) { if (d < targetKey) prev = d; else if (d > targetKey && !next) next = d; }
@@ -4052,69 +3818,23 @@ saveSettings({ navMode: r.value, gotoToday: SETTING_GOTO_TODAY });
 showToast('mod navigare salvat');
 };
 });
-const vlt = document.getElementById('settings-visitor-lock-toggle');
-vlt.classList.toggle('on', SETTING_VISITOR_LOCK);
-document.getElementById('settings-visitor-pin-group').style.display = SETTING_VISITOR_LOCK ? 'block' : 'none';
-const tfat = document.getElementById('settings-2fa-toggle');
-tfat.classList.toggle('on', SETTING_2FA_ENABLED);
-document.getElementById('settings-2fa-pin-group').style.display = SETTING_2FA_ENABLED ? 'block' : 'none';
+const sync = (id, groupId, on) => {
+document.getElementById(id).classList.toggle('on', on);
+document.getElementById(groupId).style.display = on ? 'block' : 'none';
+};
+sync('settings-visitor-lock-toggle', 'settings-visitor-pin-group', SETTING_VISITOR_LOCK);
+sync('settings-2fa-toggle', 'settings-2fa-pin-group', SETTING_2FA_ENABLED);
 document.getElementById('settings-2fa-pin-display').textContent = PASSWORD_2FA;
-const tlt = document.getElementById('settings-time-lock-toggle');
-tlt.classList.toggle('on', SETTING_TIME_LOCK);
-document.getElementById('settings-time-lock-group').style.display = SETTING_TIME_LOCK ? 'block' : 'none';
-document.getElementById('settings-time-lock-sub').textContent =
-SETTING_TIME_LOCK ? `liber ${SETTING_TIME_LOCK_HOUR}–${SETTING_TIME_LOCK_END}` : 'dezactivat';
-document.getElementById('settings-time-start').value = SETTING_TIME_LOCK_HOUR;
-document.getElementById('settings-time-end').value   = SETTING_TIME_LOCK_END;
-
 document.getElementById('settings-creator-pin-display').textContent = PIN_CODE;
 document.getElementById('settings-private-pin-display').textContent = PIN_PRIVATE;
 document.getElementById('settings-visitor-pin-display').textContent = PIN_VISITOR;
-
-
-
-const tlmt = document.getElementById('settings-timelock-music-toggle');
-tlmt.classList.toggle('on', SETTING_TIMELOCK_MUSIC_ON);
-document.getElementById('settings-timelock-music-group').style.display = SETTING_TIMELOCK_MUSIC_ON ? 'block' : 'none';
-document.getElementById('settings-timelock-music-url').value = SETTING_TIMELOCK_MUSIC_URL;
 renderTitleRulesList();
-
 document.getElementById('settings-lockscreen-html').value = '';
 updateLockHtmlStatus();
-
-
-
-
-
-
-
-
-
 }
 
 
 
-
-
-function toggleSettingTimeLock() {
-SETTING_TIME_LOCK = !SETTING_TIME_LOCK;
-saveSettings({ timeLock: SETTING_TIME_LOCK });
-document.getElementById('settings-time-lock-toggle').classList.toggle('on', SETTING_TIME_LOCK);
-document.getElementById('settings-time-lock-group').style.display = SETTING_TIME_LOCK ? 'block' : 'none';
-document.getElementById('settings-time-lock-sub').textContent =
-SETTING_TIME_LOCK ? `liber ${SETTING_TIME_LOCK_HOUR}–${SETTING_TIME_LOCK_END}` : 'dezactivat';
-showToast(SETTING_TIME_LOCK ? 'restricție orar activată' : 'restricție orar dezactivată');
-}
-
-
-function saveTimeLockHours() {
-SETTING_TIME_LOCK_HOUR = document.getElementById('settings-time-start').value;
-SETTING_TIME_LOCK_END  = document.getElementById('settings-time-end').value;
-saveSettings({ timeLockHour: SETTING_TIME_LOCK_HOUR, timeLockEnd: SETTING_TIME_LOCK_END });
-const sub = `liber ${SETTING_TIME_LOCK_HOUR}–${SETTING_TIME_LOCK_END}`;
-document.getElementById('settings-time-lock-sub').textContent = sub;
-showToast(`interval: ${sub}`);
-}
 
 
 
@@ -4150,102 +3870,10 @@ function settingToggle(id, groupId, key, val, msgs) {
 }
 const toggleSettingVisitorLock = () => settingToggle('settings-visitor-lock-toggle','settings-visitor-pin-group','visitorLock',SETTING_VISITOR_LOCK=!SETTING_VISITOR_LOCK,['protecție vizitatori activată','protecție vizitatori dezactivată']);
 const toggleSetting2FA = () => settingToggle('settings-2fa-toggle','settings-2fa-pin-group','twoFaEnabled',SETTING_2FA_ENABLED=!SETTING_2FA_ENABLED,['2FA activat','2FA dezactivat']);
-const toggleTimelockMusic = () => settingToggle('settings-timelock-music-toggle','settings-timelock-music-group','timelockMusicOn',SETTING_TIMELOCK_MUSIC_ON=!SETTING_TIMELOCK_MUSIC_ON,['melodie ecran activată','melodie ecran dezactivată']);
-
-
-function saveTimelockMusic() {
-SETTING_TIMELOCK_MUSIC_URL = document.getElementById('settings-timelock-music-url').value.trim();
-saveSettings({ timelockMusicUrl: SETTING_TIMELOCK_MUSIC_URL });
-showToast('melodie salvată');
-}
 
 
 
-function checkTimeLock() {
-if (!SETTING_TIME_LOCK) return false;
-const now = new Date();
-const nowMinutes = now.getHours() * 60 + now.getMinutes();
-const [startH, startM] = SETTING_TIME_LOCK_HOUR.split(':').map(Number);
-const [endH, endM] = SETTING_TIME_LOCK_END.split(':').map(Number);
-const startMin = startH * 60 + startM;
-const endMin   = endH * 60 + endM;
 
-let isAllowed;
-if (startMin <= endMin) {
-isAllowed = nowMinutes >= startMin && nowMinutes < endMin;
-} else {
-isAllowed = nowMinutes >= startMin || nowMinutes < endMin;
-}
-
-return !isAllowed; // true = blocat
-}
-
-
-function getMinutesUntilUnlock() {
-const now = new Date();
-const nowMinutes = now.getHours() * 60 + now.getMinutes();
-const [startH, startM] = SETTING_TIME_LOCK_HOUR.split(':').map(Number);
-const startMin = startH * 60 + startM;
-let diff = startMin - nowMinutes;
-if (diff < 0) diff += 1440;
-return diff;
-}
-
-let timeLockInterval = null;
-
-function showTimeLockOverlay() {
-const overlay = document.getElementById('timeLockOverlay');
-overlay.classList.add('open');
-document.body.style.overflow = 'hidden';
-document.body.style.position = 'fixed';
-document.body.style.width = '100%';
-
-
-if (SETTING_TIMELOCK_MUSIC_ON && SETTING_TIMELOCK_MUSIC_URL) {
-timeLockAudio = new Audio(resolveUrl(SETTING_TIMELOCK_MUSIC_URL));
-
-timeLockAudio.loop = true;
-timeLockAudio.volume = 0.3;
-
-const lockEvs = ['click', 'touchstart', 'touchend', 'touchmove', 'scroll'];
-const tryPlayTimeLockAudio = () => {
-if (!timeLockAudio) { lockEvs.forEach(ev => document.removeEventListener(ev, tryPlayTimeLockAudio)); return; }
-timeLockAudio.play().then(() => lockEvs.forEach(ev => document.removeEventListener(ev, tryPlayTimeLockAudio))).catch(() => {});
-};
-lockEvs.forEach(ev => document.addEventListener(ev, tryPlayTimeLockAudio, { passive: true }));
-}
-
-
-
-function updateCountdown() {
-const diff = getMinutesUntilUnlock();
-const h = Math.floor(diff / 60);
-const m = diff % 60;
-const sub = document.getElementById('timeLockSubtitle');
-const cd  = document.getElementById('timeLockCountdown');
-sub.textContent = `disponibil între ${SETTING_TIME_LOCK_HOUR} și ${SETTING_TIME_LOCK_END}`;
-cd.textContent  = h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m`;
-}
-
-updateCountdown();
-timeLockInterval = setInterval(async () => {
-if (!checkTimeLock()) {
-clearInterval(timeLockInterval);
-document.getElementById('timeLockOverlay').classList.remove('open');
-document.body.style.overflow = '';
-document.body.style.position = '';
-document.body.style.width = '';
-if (SETTING_VISITOR_LOCK) {
-openPinOverlay('visitor');
-await waitForVisitorPin();
-}
-await bootApp();
-
-} else {
-updateCountdown();
-}
-}, 30000);
-}
 
 
 function openCreatorPin() {
@@ -4259,34 +3887,15 @@ document.getElementById('pinSubtitle').textContent = 'cod creator';
 overlay.classList.add('open');
 }
 
+
 function setupHeaderTitleTripleTap() {
-function handleTripleTap(el) {
-let tapCount = 0;
-let tapTimer = null;
-el.addEventListener('click', () => {
-tapCount++;
-clearTimeout(tapTimer);
-if (tapCount >= 3) {
-tapCount = 0;
-openCreatorPin();
-} else {
-tapTimer = setTimeout(() => { tapCount = 0; }, 700);
-}
+let taps = 0, timer = null;
+document.getElementById('headerTitle').addEventListener('click', () => {
+clearTimeout(timer);
+if (++taps >= 3) { taps = 0; openCreatorPin(); }
+else timer = setTimeout(() => { taps = 0; }, 700);
 });
 }
-
-handleTripleTap(document.getElementById('headerTitle'));
-handleTripleTap(document.getElementById('timeLockTitle'));
-}
-
-
-
-
-
-
-let _pinModeOverride = null;
-
-
 
 function waitForVisitorPin() {
 return new Promise(resolve => {
@@ -4307,58 +3916,27 @@ updateHeaderDate();
 setInterval(updateHeaderDate, 60000);
 setupHeaderTitleTripleTap();
 setupInteractionCapture();
-const _settings = await loadSettings();
-PIN_CODE             = _settings.creatorPin    || '2727';
-PIN_PRIVATE          = _settings.privatePin    || '6969';
-PIN_VISITOR          = _settings.visitorPin    || '0000';
-PASSWORD_2FA         = _settings.pin2fa        || 'schimba-ma';
-SETTING_2FA_ENABLED  = _settings.twoFaEnabled  !== undefined ? _settings.twoFaEnabled : false;
-SETTING_GOTO_TODAY   = _settings.gotoToday   !== undefined ? _settings.gotoToday   : true;
-
-SETTING_VISITOR_LOCK = _settings.visitorLock !== undefined ? _settings.visitorLock : false;
-SETTING_TIME_LOCK    = _settings.timeLock    !== undefined ? _settings.timeLock    : false;
-SETTING_TIME_LOCK_HOUR = _settings.timeLockHour || '20:00';
-SETTING_TIME_LOCK_END  = _settings.timeLockEnd  || '03:00';  // ← adaugi asta
-SETTING_TIMELOCK_MUSIC_URL = _settings.timelockMusicUrl || '';
-SETTING_TIMELOCK_MUSIC_ON  = _settings.timelockMusicOn  || false;
-SETTING_TITLE_RULES = _settings.titleRules || [];
-SETTING_REDIRECT_HTML = _settings.redirectHtml || '';
-
-SETTING_REDIRECT_FROM = _settings.redirectFrom || '';
-SETTING_REDIRECT_ENABLED = _settings.redirectEnabled || false;
-SETTING_LOCKSCREEN_HTML = _settings.lockscreenHtml || '';
-SETTING_TIKHOPE_FROM = _settings.tikhopeFrom || '';
-SETTING_LOCK_APPS = _settings.lockApps || [];
+const s = await loadSettings();
+PIN_CODE = s.creatorPin || '2727';
+PIN_PRIVATE = s.privatePin || '6969';
+PIN_VISITOR = s.visitorPin || '0000';
+PASSWORD_2FA = s.pin2fa || 'schimba-ma';
+SETTING_2FA_ENABLED = !!s.twoFaEnabled;
+SETTING_GOTO_TODAY = s.gotoToday !== false;
+SETTING_VISITOR_LOCK = !!s.visitorLock;
+SETTING_TITLE_RULES = s.titleRules || [];
+SETTING_REDIRECT_HTML = s.redirectHtml || '';
+SETTING_LOCKSCREEN_HTML = s.lockscreenHtml || '';
+SETTING_LOCK_APPS = s.lockApps || [];
 try { LOCK_MAX_SEEN = localStorage.getItem('hope_lock_max_seen') || ''; } catch(e) { LOCK_MAX_SEEN = ''; }
-
-
-
-
-
-
 await syncRoleCodes();
 setUnlocked(false);
-startTimeLockStars();
-if (SETTING_TIME_LOCK && checkTimeLock()) {
-
-timeLockBypassed = false; // ← asigură-te că e reset
-showTimeLockOverlay();
-hideBootCover();
-return;
-}
-
-
 if (SETTING_VISITOR_LOCK) {
 openPinOverlay('visitor');
 hideBootCover();
 await waitForVisitorPin();
-} else {
-hideBootCover();
-}
-
-
+} else hideBootCover();
 await bootApp();
-
 }
 
 function setupInteractionCapture() {
@@ -4624,10 +4202,7 @@ const todayBtn = document.getElementById('calPopupTodayBtn');
 todayBtn.classList.toggle('active', isViewingToday);
 document.getElementById('calPopupTodayTxt').textContent = `Azi -- ${formatKeyLabelRo(tk)}`;
 document.getElementById('calPopupActiveBadge').style.display = isViewingToday ? '' : 'none';
-const allEntryDates = [...new Set(entries.filter(e => !e.hidden || !isLocked).map(e => dateKey(e.posted_at)))].sort();
-const allMusicDates = Object.keys(dateMusicMap).sort();
-const allAvailDates = [...new Set([...allEntryDates, ...allMusicDates])].sort();
-const firstDay = allAvailDates[0] || null;
+const firstDay = availDates()[0] || null;
 let firstDayBtn = document.getElementById('calPopupFirstDayBtn');
 if (!firstDayBtn) {
 firstDayBtn = document.createElement('button');
@@ -5070,11 +4645,7 @@ syncDateMusicWaves();
 
 function jumpDate(dir) {
 if (!selectedDate) return;
-const entryDates = [...new Set(entries.filter(e => !e.hidden || !isLocked).map(e => dateKey(e.posted_at)))];
-
-const musicDates = Object.keys(dateMusicMap).filter(d => !dateMusicMap[d].hidden || !isLocked);
-
-const allDates = [...new Set([...entryDates, ...musicDates])].sort();
+const allDates = availDates();
 if (!allDates.length) { showToast(dir===1?'nicio dată mai nouă':'nicio dată mai veche'); return; }
 const cur = dateKey(selectedDate); let target = null;
 if (dir===1) { for (let i=0;i<allDates.length;i++) { if (allDates[i]>cur) { target=allDates[i]; break; } } }
@@ -6048,22 +5619,14 @@ if (!e.target.closest('.lb-img-wrap') && !e.target.closest('.lb-nav') && !e.targ
 });
 
 
-function revealBlurredImg(overlay, entryId, idx) {
+function revealBlurredImg(overlay, entryId) {
 const card = overlay.closest('.entry-card');
-if (card) {
-card.querySelectorAll('.img-blur-overlay').forEach((ov, i) => {
-ov.classList.add('revealed');
-const item = ov.closest('.media-item');
-if (item) {
-item.style.cursor = 'pointer';
-const capturedIdx = parseInt(ov.closest('.media-item')?.dataset?.idx ?? i);
-item.onclick = () => openLightboxForEntry(entryId, capturedIdx);
-}
-});
+if (!card) return;
+card.querySelectorAll('.img-blur-overlay').forEach(ov => ov.classList.add('revealed'));
 card.querySelectorAll('.media-item').forEach((item, i) => {
+item.style.cursor = 'pointer';
 item.onclick = () => openLightboxForEntry(entryId, i);
 });
-}
 }
 function toggleEntryMusic(url, title, cover, container) {
 if (typeof container === 'string') container = event.currentTarget.closest('.music-player');
@@ -6770,7 +6333,6 @@ function getUsedKeys() {
     extractR2KeysFromContent(e.content).forEach(x => k.add(x));
   });
   Object.values(dateMusicMap).forEach(dm => { add(dm.url); add(dm.cover); });
-  add(SETTING_TIMELOCK_MUSIC_URL);
   return k;
 }
 
@@ -7566,12 +7128,6 @@ function isHeartPinUnlocked() {
 try { return localStorage.getItem(HEART_PIN_KEY) === '1'; } catch(e) { return false; }
 }
 
-window.addEventListener('message', function(e) {
-if (!e.data || e.data.type !== 'hope-cipher-solved') return;
-try { localStorage.setItem(HEART_PIN_KEY, '1'); } catch(err) {}
-const el = document.getElementById('heart-pin-value');
-if (el) el.textContent = HEART_PIN;
-});
 
 function showRedirectModal() {
 showOverlayModal('redirect-modal-overlay', `
@@ -7597,7 +7153,7 @@ function enterBlackout(bg, cls) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
 }
 function exitBlackout(cls) {
-  const b = document.body.style, y = b.top;
+  const b = document.body.style;
   if (cls) document.body.classList.remove(cls); else { b.background = ''; document.documentElement.style.background = ''; }
   b.overflow = '';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0c0c0f');
@@ -7640,23 +7196,11 @@ overlay.innerHTML = `
 document.body.appendChild(overlay);
 document.getElementById('redirect-site-iframe').srcdoc = SETTING_REDIRECT_HTML;
 }
-window.addEventListener('message', function(e) {
-if (e.data && e.data.type === 'hope-close-tikhope') { closeTikHopeSite(); return; }
 
-if (e.data && e.data.type === 'hope-audio-play') {
-if (!dmAudio.paused) {
-dmAudio.pause();
-syncDateMusicWaves();
-}
-}
-});
 
 
 /* ═══════════ BACKUP / EXPORT / IMPORT ═══════════ */
-const BACKUP_KEYS = new Proxy(
-  { tikhope: 'backup_tikhope_html', redirect: 'backup_redirect_html', lockscreen: 'backup_lockscreen_html' },
-  { get: (t, k) => t[k] || ('backup_' + String(k)) }
-);
+const BACKUP_KEYS = new Proxy({ lockscreen: 'backup_lockscreen_html' }, { get: (t, k) => t[k] || ('backup_' + String(k)) });
 const MAX_BACKUPS = 10;
 const CSV_TABLES = [
   { name: 'hope_entries',    pk: 'id'   },
@@ -7744,8 +7288,8 @@ async function openBackupList(kind) {
 
   async function render() {
     const arr = await loadBackups(kind);
-    const title = { tikhope: 'backup-uri TikHope', redirect: 'backup-uri redirecționare', lockscreen: 'backup-uri ecran blocare' }[kind]
-      || ('backup-uri · ' + ((SETTING_LOCK_APPS.find(a => 'app_' + a.id === kind) || {}).name || 'aplicație'));
+    const title = kind === 'lockscreen' ? 'backup-uri ecran blocare'
+      : 'backup-uri · ' + ((SETTING_LOCK_APPS.find(a => 'app_' + a.id === kind) || {}).name || 'aplicație');
     modal.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
       <div style="font-family:var(--serif);font-size:19px;font-style:italic;color:var(--accent2);">${title}</div>
       <button id="bk-close" style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,0.04);color:var(--text3);cursor:pointer;">✕</button></div>
@@ -7782,11 +7326,15 @@ row.querySelector('[data-a="copy"]').onclick = () => copyText(it.code, 'cod copi
 
 
 
-function pickInitialDate(mode, savedKey) {
-  const dates = [...new Set([
+function availDates() {
+  return [...new Set([
     ...entries.filter(e => !e.hidden || !isLocked).map(e => dateKey(e.posted_at)),
     ...Object.keys(dateMusicMap).filter(d => !dateMusicMap[d].hidden || !isLocked)
   ])].sort();
+}
+
+function pickInitialDate(mode, savedKey) {
+  const dates = availDates();
   const key = mode === 'last' ? dates[dates.length - 1]
             : mode === 'first' ? dates[0]
             : mode === 'saved' ? savedKey : null;
@@ -8262,9 +7810,7 @@ const HUB_PATH = 'M-60 150 C 60 60 200 90 210 200 C 220 320 60 300 70 400 C 80 5
 const THREAD_SVG = `<svg id="hubThread" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hubTg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6ac"/><stop offset=".5" stop-color="#f2c46d"/><stop offset="1" stop-color="#e9a85a"/></linearGradient></defs><g class="sway">${['t-glow','t-mid','t-core','t-fiber','t-shine'].map(c => `<path class="${c}" pathLength="1000" d="${HUB_PATH}"${c === 't-core' ? ' stroke="url(#hubTg)"' : ''}/>`).join('')}</g></svg>`;
 
 function onLockScreen() {
-  const tl = document.getElementById('timeLockOverlay'), pin = document.getElementById('pinOverlay');
-  const tlOpen = !!tl && tl.classList.contains('open'), pinOpen = !!pin && pin.classList.contains('open');
-  return isLocked && ((pinOpen && pinMode === 'visitor') || (tlOpen && !pinOpen));
+  return isLocked && pinMode === 'visitor' && document.getElementById('pinOverlay').classList.contains('open');
 }
 
 function buildHub() {
@@ -8275,20 +7821,16 @@ function buildHub() {
      <button class="hub-btn hub-auth" id="hubAuth" type="button">Autentificare</button>
      ${SETTING_LOCKSCREEN_HTML ? '<button class="hub-btn hub-open" id="hubOpen" type="button">Deschide-mă</button>' : ''}</div>` + hubAppsHtml();
   document.body.appendChild(h);
-  h.querySelector('#hubAuth').onclick = () => {
-    hubDismissed = true; h.remove();
-    if (!document.getElementById('pinOverlay').classList.contains('open')) openCreatorPin();   // pe „prea devreme” deschide PIN-ul de creator
-  };
+  h.querySelector('#hubAuth').onclick = () => { hubDismissed = true; h.remove(); };
   const o = h.querySelector('#hubOpen'); if (o) o.onclick = () => openLockSite();
   h.querySelectorAll('.hub-app').forEach(b => { b.onclick = () => openLockApp(b.dataset.app); });
 }
 
 function updateLockSiteBtn() {
-  const anyOpen = ['timeLockOverlay', 'pinOverlay'].some(id => document.getElementById(id)?.classList.contains('open'));
-  if (!anyOpen) hubDismissed = false;
-  const hub = document.getElementById('lockHub'), active = onLockScreen();
-  if (!active) { if (hub) hub.remove(); closeLockSite(false); closeLockApp(false); return; }
-  if (hubDismissed) { if (hub) hub.remove(); return; }
+  if (!document.getElementById('pinOverlay').classList.contains('open')) hubDismissed = false;
+  const hub = document.getElementById('lockHub');
+  if (!onLockScreen()) { hub?.remove(); closeLockSite(false); closeLockApp(false); return; }
+  if (hubDismissed) { hub?.remove(); return; }
   if (!hub) buildHub();
 }
 
@@ -8296,40 +7838,44 @@ function updateLockSiteBtn() {
 function setLockFrozen(on) {
   if (on === lockFrozen) return; lockFrozen = on;
   document.body.classList.toggle('frozen', on);
-  const c = document.getElementById('timeLockStarsCanvas');
-  if (on) {
-    if (c) { cancelAnimationFrame(c._raf); c._raf = 0; }                       // stelele
-    clearInterval(supabaseKeepAliveInterval); supabaseKeepAliveInterval = null; // heartbeat Supabase
-  } else {
-    const tl = document.getElementById('timeLockOverlay');
-    if (c && tl && tl.classList.contains('open')) startStars(c);
-    if (!supabaseKeepAliveInterval) supabaseKeepAliveInterval = setInterval(supabaseHeartbeat, 8000);
-  }
+  if (on) { clearInterval(supabaseKeepAliveInterval); supabaseKeepAliveInterval = null; }
+  else if (!supabaseKeepAliveInterval) supabaseKeepAliveInterval = setInterval(supabaseHeartbeat, 8000);
 }
 
-function openLockSite() {
-  if (!SETTING_LOCKSCREEN_HTML || document.getElementById('lockscreen-site-overlay')) return;
-  if (timeLockAudio) timeLockAudio.pause();
+function openLockFrame(id, code) {
+  if (!code || document.getElementById(id)) return;
   const o = document.createElement('div');
-  o.id = 'lockscreen-site-overlay';
-o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1200;background:#000;';
-  o.innerHTML = `<iframe id="lockscreen-site-iframe" allow="autoplay; fullscreen; clipboard-write" style="width:100%;height:100%;border:none;display:block;background:#000;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals"></iframe>`;
+  o.id = id;
+  o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1200;background:#000;';
+  o.innerHTML = `<iframe allow="autoplay; fullscreen; clipboard-write" style="width:100%;height:100%;border:none;display:block;background:#000;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals"></iframe>`;
   document.body.appendChild(o);
-  document.getElementById('lockscreen-site-iframe').srcdoc = SETTING_LOCKSCREEN_HTML;
+  o.querySelector('iframe').srcdoc = code;
   setLockFrozen(true);
 }
 
-function closeLockSite(resume) {
-  const o = document.getElementById('lockscreen-site-overlay');
+function closeLockFrame(id) {
+  const o = document.getElementById(id);
   if (!o) return;
   o.remove();
   setLockFrozen(false);
-  if (resume && timeLockAudio) timeLockAudio.play().catch(() => {});
 }
 
-/* codul din iframe poate cere singur închiderea: parent.postMessage({type:'hope-close-lockscreen'},'*') */
+function openLockSite() { openLockFrame('lockscreen-site-overlay', SETTING_LOCKSCREEN_HTML); }
+function closeLockSite(resume) { closeLockFrame('lockscreen-site-overlay', resume); }
+
+
+/* un singur listener pentru toate mesajele din iframe-uri */
 window.addEventListener('message', e => {
-  if (e.data && e.data.type === 'hope-close-lockscreen') {
+  const t = e.data && e.data.type;
+  if (t === 'hope-cipher-solved') {
+    try { localStorage.setItem(HEART_PIN_KEY, '1'); } catch(err) {}
+    const el = document.getElementById('heart-pin-value');
+    if (el) el.textContent = HEART_PIN;
+  } else if (t === 'hope-audio-play') {
+    if (!dmAudio.paused) { dmAudio.pause(); syncDateMusicWaves(); }
+  } else if (t === 'hope-close-tikhope') {
+    closeTikHopeSite();
+  } else if (t === 'hope-close-lockscreen') {
     closeLockSite(true);
     closeLockApp(true);
     closeTikHopeSite();
@@ -8338,10 +7884,7 @@ window.addEventListener('message', e => {
 });
 
 function setupLockSiteButton() {
-  ['timeLockOverlay', 'pinOverlay'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) new MutationObserver(updateLockSiteBtn).observe(el, { attributes: true, attributeFilter: ['class'] });
-  });
+  new MutationObserver(updateLockSiteBtn).observe(document.getElementById('pinOverlay'), { attributes: true, attributeFilter: ['class'] });
   updateLockSiteBtn();
 }
 /* ═══════════ APLICAȚII ECRAN BLOCARE ═══════════ */
@@ -8400,24 +7943,10 @@ async function openLockApp(id) {
   if (document.getElementById('lockapp-overlay')) return;
   const code = await loadLockAppCode(id);
   if (!code) { showToast('niciun cod salvat pentru această aplicație'); return; }
-  if (document.getElementById('lockapp-overlay')) return;
-  if (timeLockAudio) timeLockAudio.pause();
-  const o = document.createElement('div');
-  o.id = 'lockapp-overlay';
-  o.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1200;background:#000;';
-  o.innerHTML = `<iframe id="lockapp-iframe" allow="autoplay; fullscreen; clipboard-write" style="width:100%;height:100%;border:none;display:block;background:#000;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals"></iframe>`;
-  document.body.appendChild(o);
-  document.getElementById('lockapp-iframe').srcdoc = code;
-  setLockFrozen(true);
+  openLockFrame('lockapp-overlay', code);
 }
 
-function closeLockApp(resume) {
-  const o = document.getElementById('lockapp-overlay');
-  if (!o) return;
-  o.remove();
-  setLockFrozen(false);
-  if (resume && timeLockAudio) timeLockAudio.play().catch(() => {});
-}
+function closeLockApp(resume) { closeLockFrame('lockapp-overlay', resume); }
 
 function renderLockAppsList() {
   const box = document.getElementById('lock-apps-list');
@@ -8558,19 +8087,7 @@ setupLockSiteButton();
 
 
 
-function startTimeLockStars() {
-  const c = document.getElementById('timeLockStarsCanvas'),
-        ov = document.getElementById('timeLockOverlay');
-  if (!c || !ov) return;
-  const sync = () => {
-    if (ov.classList.contains('open')) {
-      if (c._on) return;
-      c._on = 1; c.width = innerWidth; c.height = innerHeight; startStars(c);
-    } else { c._on = 0; cancelAnimationFrame(c._raf); }
-  };
-  new MutationObserver(sync).observe(ov, { attributes: true, attributeFilter: ['class'] });
-  sync();
-}
+
 </script>
 </body>
 </html>
