@@ -245,15 +245,8 @@ margin-bottom: 8px;
 
 .card-meta-left { display: flex; align-items: center; gap: 7px; }
 .card-time { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.04em; }
-.type-chip { font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; border: 1px solid; }
-.chip-note  { color: var(--accent);  border-color: rgba(200,169,126,0.25); background: rgba(200,169,126,0.07); }
-.chip-photo { color: var(--blue);    border-color: rgba(122,162,200,0.25); background: rgba(122,162,200,0.07); }
-.chip-video { color: var(--rose);    border-color: rgba(200,122,138,0.25); background: rgba(200,122,138,0.07); }
-.chip-music { color: var(--green);   border-color: rgba(122,200,149,0.25); background: rgba(122,200,149,0.07); }
-.chip-pdf   { color: var(--purple);  border-color: rgba(160,122,200,0.25); background: rgba(160,122,200,0.07); }
-
-.chip-html  { color: #7ac8c8;        border-color: rgba(122,200,200,0.25); background: rgba(122,200,200,0.07); }
-
+.type-chip { font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; border: 1px solid rgba(var(--c),.25); color: rgb(var(--c)); background: rgba(var(--c),.07); }
+.chip-note{--c:200,169,126}.chip-photo{--c:122,162,200}.chip-video{--c:200,122,138}.chip-music{--c:122,200,149}.chip-pdf{--c:160,122,200}.chip-html{--c:122,200,200}
 
 .card-actions { display: flex; gap: 3px; opacity: 0; transition: opacity 0.15s; }
 @media (hover: none) { .card-actions { opacity: 1; } }
@@ -5527,67 +5520,39 @@ return !app || roleDateOk(app);
 
 
 
+const FAB_SKINS = {
+plus:  ['', '<path d="M12 5v14M5 12h14" stroke-linecap="round"/>'],
+heart: ['alege', '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-linecap="round" stroke-linejoin="round"/>'],
+lock:  ['blocat', '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4" stroke-linecap="round"/>'],
+tik:   ['clipuri', '<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>']
+};
+
 function updateFabMainMode() {
 const btn = document.getElementById('fabMain');
 const icon = document.getElementById('fabMainIcon');
 if (!btn || !icon) return;
-
 const heartOn = fabReady && isLocked && isRedirectMode() && !!SETTING_REDIRECT_HTML;
 const tikOn = fabReady && isLocked && isTikHopeAvailable();
-
 const dual = heartOn && tikOn;
+const S = btn.style;
 btn.classList.toggle('dual', dual);
 btn.classList.remove('skin', 'skin-heart', 'skin-tik', 'skin-lock', 'skin-plus');
-
-
-if (isLocked) {
-document.getElementById('fabWrap').classList.add('redirect-visible');
-}
-
-if (!isLocked) {
-icon.innerHTML = `<path d="M12 5v14M5 12h14" stroke-linecap="round"/>`;
-btn.classList.add('skin', 'skin-plus');
-btn.style.background = 'rgba(8,8,12,0.96)';
-btn.style.borderColor = 'var(--bd)';
-btn.style.color = '';
-btn.style.boxShadow = '0 0 24px var(--gl), var(--shadow2)';
-btn.title = '';
-return;
-}
-
-
+if (isLocked) document.getElementById('fabWrap').classList.add('redirect-visible');
+S.background = 'rgba(8,8,12,0.96)';
+S.color = '';
 if (dual) {
 btn.title = 'alege';
-btn.style.background = 'rgba(8,8,12,0.96)';
-btn.style.borderColor = 'rgba(255,255,255,0.22)';
-btn.style.color = '';
-btn.style.boxShadow = '';
+S.borderColor = 'rgba(255,255,255,0.22)';
+S.boxShadow = '';
 return;
 }
-
-let skin;
-if (heartOn) {
-skin = 'skin-heart';
-icon.innerHTML = `<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-linecap="round" stroke-linejoin="round"/>`;
-btn.title = 'alege';
-} else if (!tikOn) {
-skin = 'skin-lock';
-icon.innerHTML = `<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4" stroke-linecap="round"/>`;
-btn.title = 'blocat';
-} else {
-skin = 'skin-tik';
-icon.innerHTML = `<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>`;
-btn.title = 'clipuri';
+const k = !isLocked ? 'plus' : heartOn ? 'heart' : !tikOn ? 'lock' : 'tik';
+btn.title = FAB_SKINS[k][0];
+icon.innerHTML = FAB_SKINS[k][1];
+btn.classList.add('skin', 'skin-' + k);
+S.borderColor = 'var(--bd)';
+S.boxShadow = '0 0 24px var(--gl), var(--shadow2)';
 }
-btn.classList.add('skin', skin);
-btn.style.background = 'rgba(8,8,12,0.96)';
-btn.style.borderColor = 'var(--bd)';
-btn.style.color = '';
-btn.style.boxShadow = '0 0 24px var(--gl), var(--shadow2)';
-}
-
-
-
 
 
 function closeFab() {
@@ -5824,101 +5789,35 @@ document.getElementById('r2GalleryBody').innerHTML = '<div class="empty-wrap"><d
 }
 }
 
+
+
 function buildScriptableScript(links) {
-const urlsArrayCode = links.map(u => `  "${u}",`).join('\n');
-return `// ============================================================
-const URLS = [
-${urlsArrayCode}
-];
+return `const URLS = ${JSON.stringify(links, null, 1)};
 const fm = FileManager.iCloud();
-const BASE_FOLDER = fm.documentsDirectory() + "/Descarcari";
-
-function getSubfolder(url) {
-if (url.includes("/gifs/"))   return "gifs";
-if (url.includes("/music/"))  return "music";
-if (url.includes("/photos/")) return "photos";
-if (url.includes("/video/"))  return "video";
-return "altele";
-}
-
-const subfolders = ["gifs", "music", "photos", "video", "altele"];
-for (const sf of subfolders) {
-const p = BASE_FOLDER + "/" + sf;
-if (!fm.fileExists(p)) fm.createDirectory(p, true);
-}
-
-const CONCURRENCY = 15;
-
-async function downloadOne(url, index, total, counters) {
-const filename = decodeURIComponent(url.split("/").pop().split("?")[0]);
-const subfolder = getSubfolder(url);
-const dest = BASE_FOLDER + "/" + subfolder + "/" + filename;
-const tag = "[" + String(index).padStart(3, "0") + "/" + total + "]";
-
-if (fm.fileExists(dest)) {
-counters.skip++;
-console.log(tag + " . SKIP  " + filename);
-return;
-}
-
-try {
-const req = new Request(url);
-const data = await req.load();
-fm.write(dest, data);
-counters.ok++;
-const kb = (data.length / 1024).toFixed(0);
-console.log(tag + " OK     " + filename + "  (" + kb + " KB)");
-} catch (e) {
-counters.fail++;
-console.log(tag + " FAIL   " + filename + "  -> " + e.message);
-}
-}
-
-async function runPool(urls, concurrency) {
-const total = urls.length;
-const counters = { ok: 0, skip: 0, fail: 0 };
-let nextIndex = 0;
-
+const BASE = fm.documentsDirectory() + "/Descarcari";
+const sub = u => ["gifs","music","photos","video"].find(s => u.includes("/" + s + "/")) || "altele";
+["gifs","music","photos","video","altele"].forEach(s => { const p = BASE + "/" + s; if (!fm.fileExists(p)) fm.createDirectory(p, true); });
+const c = { ok: 0, skip: 0, fail: 0 };
+let next = 0;
 async function worker() {
-while (nextIndex < total) {
-const current = nextIndex;
-nextIndex++;
-await downloadOne(urls[current], current + 1, total, counters);
+  while (next < URLS.length) {
+    const i = next++, url = URLS[i];
+    const name = decodeURIComponent(url.split("/").pop().split("?")[0]);
+    const dest = BASE + "/" + sub(url) + "/" + name;
+    const tag = "[" + (i + 1) + "/" + URLS.length + "] ";
+    if (fm.fileExists(dest)) { c.skip++; console.log(tag + "SKIP " + name); continue; }
+    try { fm.write(dest, await new Request(url).load()); c.ok++; console.log(tag + "OK " + name); }
+    catch (e) { c.fail++; console.log(tag + "FAIL " + name + " -> " + e.message); }
+  }
 }
-}
-
-const workerCount = Math.min(concurrency, total);
-const workers = [];
-for (let i = 0; i < workerCount; i++) {
-workers.push(worker());
-}
-await Promise.all(workers);
-return counters;
-}
-
-console.log("========================================");
-console.log("Start: " + URLS.length + " fisiere | " + CONCURRENCY + " simultane");
-console.log("========================================\\n");
-
-const startTime = Date.now();
-const counters = await runPool(URLS, CONCURRENCY);
-const seconds = ((Date.now() - startTime) / 1000).toFixed(1);
-
-console.log("\\n========================================");
-console.log("OK: " + counters.ok + "   Sarite: " + counters.skip + "   Erori: " + counters.fail);
-console.log("Timp total: " + seconds + "s");
-console.log("========================================");
-
-const alert = new Alert();
-alert.title = "Descarcare completa";
-alert.message =
-"Gata in " + seconds + "s\\n" +
-"OK: " + counters.ok + "\\n" +
-"Sarite: " + counters.skip + "\\n" +
-"Erori: " + counters.fail;
-alert.addAction("OK");
-await alert.present();
-
+const t0 = Date.now();
+await Promise.all(Array.from({ length: Math.min(15, URLS.length) }, worker));
+const s = ((Date.now() - t0) / 1000).toFixed(1);
+const a = new Alert();
+a.title = "Descarcare completa";
+a.message = "Gata in " + s + "s\\nOK: " + c.ok + "\\nSarite: " + c.skip + "\\nErori: " + c.fail;
+a.addAction("OK");
+await a.present();
 Script.complete();
 `;
 }
@@ -6577,17 +6476,7 @@ killFrame(document.getElementById('redirect-site-overlay'));
 const overlay = document.createElement('div');
 overlay.id = 'redirect-site-overlay';
 overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:980;background:#140a10;';
-
-overlay.innerHTML = `
-<button onclick="closeRedirectSite()" style="position:fixed;bottom:calc(1px + env(safe-area-inset-bottom));left:20px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.16);background:rgba(20,20,26,0.35);color:rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,0.35);transition:all 0.2s;" onmouseover="this.style.background='rgba(30,30,38,0.55)';this.style.borderColor='rgba(255,255,255,0.3)';this.style.color='#fff';this.style.transform='scale(1.06)'" onmouseout="this.style.background='rgba(20,20,26,0.35)';this.style.borderColor='rgba(255,255,255,0.16)';this.style.color='rgba(255,255,255,0.8)';this.style.transform='scale(1)'">
-
-
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;">
-<path d="M15 18l-6-6 6-6"/>
-</svg>
-</button>
-<iframe id="redirect-site-iframe" style="width:100%;height:100%;border:none;display:block;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
-`;
+overlay.innerHTML = '<iframe id="redirect-site-iframe" style="width:100%;height:100%;border:none;display:block;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>';
 document.body.appendChild(overlay);
 document.getElementById('redirect-site-iframe').srcdoc = SETTING_REDIRECT_HTML;
 }
